@@ -196,29 +196,31 @@ ol.steps li,ul.zut li{margin:.35em 0}
    G = grüner Bereich, Y = gelbe Bereiche (alles andere = rot).
    ===================================================================== */
 const GROUPS = [
-  {id:'getraenke',n:'Getränke',s:'Getränke',e:'💧',c:'#4f9fd9',t:6,ziel:'6 Gläser',G:[[6,99]],Y:[[4,5]],
-    low:'Trink mehr: Wasser oder ungesüßten Tee – stell dir eine Flasche auf den Tisch.',high:''},
-  {id:'gemuese',n:'Gemüse',s:'Gemüse',e:'🥦',c:'#3fa34d',t:3,ziel:'3 Portionen',G:[[3,99]],Y:[[2,2]],
-    low:'Mehr Gemüse: Rohkost-Sticks in der Pause oder ein Salat zum Abendessen.',high:''},
-  {id:'obst',n:'Obst',s:'Obst',e:'🍎',c:'#ee8a2f',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,5]],
+  {id:'getraenke',n:'Getränke',s:'Getränke',e:'💧',c:'#4f9fd9',t:6,ziel:'6 Gläser',G:[[6,10]],Y:[[4,5],[11,14]],kc:0,
+    low:'Trink mehr: Wasser oder ungesüßten Tee – stell dir eine Flasche auf den Tisch.',
+    high:'Sehr viele Getränke – 6 bis 10 Gläser am Tag reichen, bei Sport und Hitze etwas mehr.'},
+  {id:'gemuese',n:'Gemüse',s:'Gemüse',e:'🥦',c:'#3fa34d',t:3,ziel:'3 Portionen',G:[[3,6]],Y:[[2,2],[7,9]],kc:40,
+    low:'Mehr Gemüse: Rohkost-Sticks in der Pause oder ein Salat zum Abendessen.',
+    high:'So viel Gemüse schafft kaum jemand an einem Tag – verteile es auf mehrere Tage und iss dafür abwechslungsreicher.'},
+  {id:'obst',n:'Obst',s:'Obst',e:'🍎',c:'#ee8a2f',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,5]],kc:70,
     low:'Ein Stück Obst als Snack am Nachmittag passt fast immer.',
     high:'Obst ist gesund, enthält aber Fruchtzucker – tausche eine Portion Obst gegen Gemüse.'},
-  {id:'getreide',n:'Getreide & Kartoffeln',s:'Getreide',e:'🍞',c:'#cf9a35',t:4,ziel:'4 Portionen',G:[[3,5]],Y:[[2,2],[6,6]],
+  {id:'getreide',n:'Getreide & Kartoffeln',s:'Getreide',e:'🍞',c:'#cf9a35',t:4,ziel:'4 Portionen',G:[[3,5]],Y:[[2,2],[6,6]],kc:140,
     low:'Ergänze Brot, Haferflocken, Nudeln, Reis oder Kartoffeln – sie liefern lange Energie.',
     high:'Etwas weniger Brot oder Nudeln – dafür mehr Gemüse auf den Teller.'},
-  {id:'milch',n:'Milch & Milchprodukte',s:'Milch',e:'🥛',c:'#6f9cc4',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,4]],
+  {id:'milch',n:'Milch & Milchprodukte',s:'Milch',e:'🥛',c:'#6f9cc4',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,4]],kc:120,
     low:'Joghurt, Quark, Käse oder ein Glas Milch liefern Calcium für Knochen und Zähne.',
-    high:'Etwas weniger Milchprodukte reicht auch – 2 bis 3 Portionen am Tag genügen.'},
-  {id:'eiweiss',n:'Fleisch, Fisch, Ei, Hülsenfrüchte',s:'Fl./Fisch/Ei/Hülsenfr.',e:'🐟',c:'#bb5f52',t:1,ziel:'1 Portion',G:[[1,1]],Y:[[0,0],[2,2]],
+    high:'Weniger Milchprodukte – 2 bis 3 Portionen am Tag genügen, der Rest liefert nur zusätzliche Energie und Fett.'},
+  {id:'eiweiss',n:'Fleisch, Fisch, Ei, Hülsenfrüchte',s:'Fl./Fisch/Ei/Hülsenfr.',e:'🐟',c:'#bb5f52',t:1,ziel:'1 Portion',G:[[1,1]],Y:[[0,0],[2,2]],kc:180,
     low:'Plane pro Tag eine Portion Fisch, Ei, Fleisch oder Hülsenfrüchte (Linsen, Bohnen) ein.',
     high:'Fleisch, Wurst & Co. nur einmal am Tag – zum Beispiel abends ein Brot mit Käse oder Hummus.'},
-  {id:'nuesse',n:'Nüsse & Samen',s:'Nüsse',e:'🥜',c:'#9a7148',t:1,ziel:'1 Portion',G:[[1,2]],Y:[[0,0],[3,99]],
+  {id:'nuesse',n:'Nüsse & Samen',s:'Nüsse',e:'🥜',c:'#9a7148',t:1,ziel:'1 Portion',G:[[1,2]],Y:[[0,0],[3,3]],kc:170,
     low:'Eine kleine Handvoll Nüsse oder Kerne – zum Beispiel im Müsli.',
     high:'Nüsse sind gesund, aber sehr fettreich – eine kleine Handvoll am Tag genügt.'},
-  {id:'fette',n:'Fette & Öle',s:'Fette',e:'🫒',c:'#c2a11e',t:2,ziel:'2 Esslöffel',G:[[1,2]],Y:[[0,0],[3,3]],
+  {id:'fette',n:'Fette & Öle',s:'Fette',e:'🫒',c:'#c2a11e',t:2,ziel:'2 Esslöffel',G:[[1,2]],Y:[[0,0],[3,3]],kc:90,
     low:'Ein wenig Fett gehört dazu – z. B. 1 Esslöffel Rapsöl im Salat.',
     high:'Spar bei Butter, Mayo und Frittiertem (Pommes, Bratwurst) – lieber wenig Rapsöl.'},
-  {id:'extras',n:'Süßes & Snacks',s:'Extras',e:'🍫',c:'#bd68ad',t:1,ziel:'höchstens 1',G:[[0,1]],Y:[[2,2]],
+  {id:'extras',n:'Süßes & Snacks',s:'Extras',e:'🍫',c:'#bd68ad',t:1,ziel:'höchstens 1',G:[[0,1]],Y:[[2,2]],kc:150,
     low:'',high:'Süßes, Chips und Limo höchstens 1 Portion am Tag – ein Stück Obst ist eine gute Alternative.'}
 ];
 const GMAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
@@ -288,6 +290,38 @@ const CATS = [
     F('Pfannkuchen','🥞',{getreide:1,milch:1,fette:1}),
     F('Milchreis mit Zimt & Zucker','🍚',{getreide:1,milch:1,extras:1})]}
 ];
+
+/* Geschätzte Energie je Portion (kcal) – NUR intern für die Ampel „Menge insgesamt“.
+   Grobe Durchschnittswerte für typische Portionsgrößen; werden in der App nicht angezeigt.
+   Lebensmittel ohne Eintrag: Summe der Gruppenwerte (kc in GROUPS). */
+const KC = {
+  'Erbsen':80,'Mais':100,'Gemüsesuppe':100,
+  'Banane':100,'Weintrauben':100,'Obstsalat':90,'Trockenobst (kleine Handvoll)':100,'Erdbeeren':50,'Kiwi':50,'Mandarinen':50,
+  'Vollkornbrot (1 Scheibe)':110,'Vollkornbrötchen':150,'Brötchen (hell)':140,'Toast (hell, 2 Scheiben)':130,'Knäckebrot (2 Scheiben)':70,
+  'Haferflocken':150,'Müsli ohne Zucker':180,'Cornflakes / Schoko-Müsli':200,'Nudeln':250,'Vollkornnudeln':240,'Reis':250,'Naturreis':240,
+  'Kartoffeln':150,'Pommes':320,'Croissant':230,
+  'Milch (1 Glas)':130,'Naturjoghurt':100,'Quark':100,'Käse (1–2 Scheiben)':110,'Frischkäse':80,'Mozzarella':150,
+  'Fruchtjoghurt':150,'Kakao (1 Glas)':170,'Pudding':150,
+  'Hähnchen':180,'Rind / Schwein':250,'Wurst / Aufschnitt':150,'Bratwurst':300,'Fisch (z. B. Lachs)':230,'Fischstäbchen':200,
+  'Thunfisch':150,'Ei':140,'Linsen / Bohnen / Kichererbsen':170,'Hummus':150,'Tofu':150,
+  'Nüsse (kleine Handvoll)':170,'Kerne / Samen':150,'Erdnussbutter (1 EL)':100,
+  'Butter (1 EL)':75,'Margarine (1 EL)':70,'Rapsöl / Olivenöl (1 EL)':90,'Mayonnaise / Remoulade':100,
+  'Schokolade':140,'Gummibärchen':170,'Kekse':150,'Kuchen':300,'Eis':200,'Chips':250,'Salzstangen':120,'Nuss-Nougat-Creme':110,
+  'Limo / Cola (1 Glas)':100,'Eistee (1 Glas)':70,'Saft pur (1 Glas)':100,
+  'Pizza':800,'Burger':500,'Döner':650,'Falafel-Wrap':550,'Nudeln mit Tomatensoße':500,'Lasagne':600,
+  'Currywurst mit Pommes':800,'Schnitzel mit Pommes':850,'Fischstäbchen mit Kartoffelbrei':550,'Sushi':400,'Pfannkuchen':400,
+  'Milchreis mit Zimt & Zucker':400
+};
+CATS.forEach(c => c.items.forEach(it => { if(KC[it.n] != null) it.kc = KC[it.n]; }));
+/* Ampel „Menge insgesamt“: geschätzte Tagesenergie (kcal). Richtwerte DGE für 10- bis 15-Jährige
+   bei mittlerer Aktivität: ca. 2000–2700 kcal. Bewusst weite Grenzen wegen der groben Schätzung. */
+const MENGE = {G:[1300,3000], Y:[[900,1299],[3001,3800]], ref:1750, max:4500};
+const MENGE_TXT = {
+  lowr:'Für einen ganzen Tag ist sehr wenig eingetragen. Hast du alle Mahlzeiten geplant? Der Körper braucht jeden Tag genug Energie – gerade im Wachstum.',
+  lowy:'Eher wenig für einen ganzen Tag – fehlt eine Mahlzeit oder ein Snack?',
+  highy:'Ziemlich viel für einen Tag. Wer viel Sport macht, braucht mehr – sonst lieber kleinere oder weniger Portionen.',
+  highr:'Überernährung: Das ist viel mehr Essen, als ein Körper an einem Tag braucht. Was zu viel gegessen wird, speichert der Körper als Fett. Auch gesunde Lebensmittel sind in riesigen Mengen nicht gesund.'
+};
 
 /* Rezeptsammlung (von der Lehrkraft gepflegt). g = Pyramiden-Portionen pro Person. */
 const RECIPES = [
@@ -387,8 +421,10 @@ function sanitizeG(g){
 }
 function sanitizeEntry(x){
   if(!x || typeof x !== 'object') return null;
-  return {n:String(x.n || 'Eintrag').slice(0,60), e:String(x.e || '🍽️').slice(0,4), g:sanitizeG(x.g),
+  const o = {n:String(x.n || 'Eintrag').slice(0,60), e:String(x.e || '🍽️').slice(0,4), g:sanitizeG(x.g),
           k:Array.isArray(x.k) ? x.k.filter(t => ['vk','fisch','fleisch','ei','hue'].includes(t)) : []};
+  if(typeof x.kc === 'number' && isFinite(x.kc)) o.kc = clampInt(x.kc, 0, 3000);
+  return o;
 }
 function sanitizePlan(p){
   const out = newPlan(String((p && p.title) || 'Plan').slice(0,40));
@@ -428,6 +464,20 @@ function status(gid, v){
   if(G.Y.some(([a,b]) => v >= a && v <= b)) return 'y';
   return 'r';
 }
+function entryKcal(it){
+  if(typeof it.kc === 'number') return it.kc;
+  let k = 0; for(const g in it.g) if(GMAP[g]) k += it.g[g] * GMAP[g].kc; return k;
+}
+function dayKcal(d){ let k = 0; MEALS.forEach(m => d.meals[m.id].forEach(it => { k += entryKcal(it); })); return k; }
+function mengeStatus(k){
+  k = Math.round(k);
+  if(k >= MENGE.G[0] && k <= MENGE.G[1]) return 'g';
+  if(MENGE.Y.some(([a,b]) => k >= a && k <= b)) return 'y';
+  return 'r';
+}
+const mengeDir = k => k < MENGE.G[0] ? 'low' : 'high';
+const mengeLabel = k => { const s = mengeStatus(k), d = mengeDir(k);
+  return s === 'g' ? 'passt' : d === 'low' ? (s === 'y' ? 'eher wenig' : 'sehr wenig') : (s === 'y' ? 'ziemlich viel' : 'viel zu viel'); };
 function direction(gid, v){ return Math.round(v) < GMAP[gid].G[0][0] ? 'low' : 'high'; }
 
 function evaluate(p){
@@ -437,10 +487,24 @@ function evaluate(p){
   const st = p.days.map((d,i) => dayPlanned(d) ? Object.fromEntries(GROUPS.map(G => [G.id, status(G.id, sums[i][G.id])])) : null);
   const avg = zero();
   if(n) GROUPS.forEach(G => { avg[G.id] = idx.reduce((a,i) => a + sums[i][G.id], 0) / n; });
+  const kcal = p.days.map(dayKcal);
+  const menge = p.days.map((d,i) => dayPlanned(d) ? mengeStatus(kcal[i]) : null);
   let green = 0, total = 0;
-  idx.forEach(i => GROUPS.forEach(G => { total++; if(st[i][G.id] === 'g') green++; }));
+  idx.forEach(i => { GROUPS.forEach(G => { total++; if(st[i][G.id] === 'g') green++; }); total++; if(menge[i] === 'g') green++; });
   const share = total ? green / total : 0;
-  const stars = !n ? 0 : share >= .8 ? 3 : share >= .6 ? 2 : share >= .35 ? 1 : 0;
+  let red = 0; idx.forEach(i => { GROUPS.forEach(G => { if(st[i][G.id] === 'r') red++; }); if(menge[i] === 'r') red++; });
+  const redShare = total ? red / total : 0;
+  // 3 Sterne nur ohne rote Werte; viele rote Werte drücken die Wertung
+  let stars = !n ? 0 : (share >= .8 && red === 0) ? 3 : (share >= .6 && redShare <= .15) ? 2 : share >= .35 ? 1 : 0;
+  const overDays = idx.filter(i => menge[i] === 'r' && mengeDir(kcal[i]) === 'high');
+  const muchDays = idx.filter(i => menge[i] === 'y' && mengeDir(kcal[i]) === 'high');
+  const lowDays = idx.filter(i => menge[i] !== 'g' && mengeDir(kcal[i]) === 'low');
+  // Ausreißer deckeln: Überernährung an einem Tag = keine Sterne; viel/zu wenig = höchstens 2
+  // Ein Tag mit mehreren roten Werten oder „ziemlich viel“ = höchstens 1 Stern
+  const dayRed = i => GROUPS.filter(G => st[i][G.id] === 'r').length + (menge[i] === 'r' ? 1 : 0);
+  if(overDays.length) stars = 0;
+  else if((muchDays.length || lowDays.some(i => menge[i] === 'r') || idx.some(i => dayRed(i) >= 2)) && stars > 1) stars = 1;
+  const kcalAvg = n ? idx.reduce((a,i) => a + kcal[i], 0) / n : 0;
 
   // Wochen-Checks
   let fisch = 0, fleisch = 0, hue = 0, vk = 0, getr = 0, frDays = 0; const names = new Set();
@@ -467,22 +531,35 @@ function evaluate(p){
 
   // Tipps: schwächste Gruppen zuerst (rot vor gelb, große Abweichung zuerst)
   const tips = [];
+  const dl = a => a.map(i => DAYS[i]).join(', ');
+  if(overDays.length) tips.push({head:'⚖️ Menge insgesamt – ' + dl(overDays), s:'r', txt:MENGE_TXT.highr});
+  if(lowDays.some(i => menge[i] === 'r')) tips.push({head:'⚖️ Menge insgesamt – ' + dl(lowDays.filter(i => menge[i] === 'r')), s:'r', txt:MENGE_TXT.lowr});
+  if(muchDays.length) tips.push({head:'⚖️ Menge insgesamt – ' + dl(muchDays), s:'y', txt:MENGE_TXT.highy});
+  // Ausreißer einzelner Tage, die im Wochendurchschnitt untergehen würden
+  const tipped = new Set();
+  GROUPS.forEach(G => {
+    const bad = idx.filter(i => st[i][G.id] === 'r' && direction(G.id, sums[i][G.id]) === 'high');
+    if(bad.length && status(G.id, avg[G.id]) !== 'r' && G.high)
+      { tips.push({head:G.n + ' – viel zu viel am ' + bad.map(i => DAYS[i] + ' (' + sums[i][G.id] + ')').join(', '), s:'r', txt:G.high}); tipped.add(G.id); }
+  });
   if(n) GROUPS.map(G => {
     const s = status(G.id, avg[G.id]); const dir = direction(G.id, avg[G.id]);
     const lo = G.G[0][0], hi = G.G[0][1];
     const dev = avg[G.id] < lo ? lo - avg[G.id] : Math.max(0, avg[G.id] - hi);
     return {G, s, dir, score:(s === 'r' ? 10 : s === 'y' ? 5 : 0) + dev};
-  }).filter(x => x.s !== 'g').sort((a,b) => b.score - a.score).forEach(x => {
-    const txt = x.G[x.dir]; if(txt && tips.length < 3) tips.push({G:x.G, s:x.s, txt});
+  }).filter(x => x.s !== 'g' && !tipped.has(x.G.id)).sort((a,b) => b.score - a.score).forEach(x => {
+    const txt = x.G[x.dir];
+    if(txt && tips.length < 5) tips.push({head:x.G.n + (x.s === 'r' ? (x.dir === 'high' ? ' – deutlich zu viel' : ' – deutlich zu wenig') : ''), s:x.s, txt});
   });
-  checks.filter(c => !c.ok).forEach(c => { if(tips.length < 4) tips.push({G:null, s:'y', txt:c.t + ': ' + c.tip}); });
+  checks.filter(c => !c.ok).forEach(c => { if(tips.length < 6) tips.push({head:null, s:'y', txt:c.t + ': ' + c.tip}); });
 
-  const strengths = n ? GROUPS.filter(G => status(G.id, avg[G.id]) === 'g') : [];
-  return {idx, n, sums, st, avg, green, total, share, stars, checks, tips, strengths};
+  const strengths = n ? GROUPS.filter(G => status(G.id, avg[G.id]) === 'g' && !idx.some(i => st[i][G.id] === 'r')) : [];
+  return {idx, n, sums, st, avg, green, total, share, stars, checks, tips, strengths, kcal, menge, kcalAvg, overDays};
 }
 function dayScore(p, i){
   const d = p.days[i]; if(!dayPlanned(d)) return null;
   const s = daySum(d); let g = 0; GROUPS.forEach(G => { if(status(G.id, s[G.id]) === 'g') g++; });
+  if(mengeStatus(dayKcal(d)) === 'g') g++;
   return g;
 }
 const fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
@@ -503,6 +580,7 @@ const TIPS = {
         'Mit „Tag kopieren“ übernimmst du einen Tag und änderst nur, was anders ist.',
         'Plan A und Plan B: Plane z. B. erst eine Woche, bewerte sie und verbessere sie dann in Plan B.'],
   eval:['Grün = im Zielbereich, Gelb = knapp daneben, Rot = deutlich daneben.',
+        '„Menge insgesamt“ prüft, ob an einem Tag insgesamt zu viel oder zu wenig gegessen wird – auch gesunde Lebensmittel kann man übertreiben.',
         'Bewertet werden nur Tage, an denen etwas eingetragen ist.',
         'Lies zuerst die Tipps unten – sie zeigen, wo du am meisten verbessern kannst.',
         'Vergleiche Plan A und Plan B: Welche Änderung hat am meisten gebracht?'],
@@ -544,11 +622,11 @@ function vPlan(){
     </div>
     <div class="days" role="group" aria-label="Tag wählen">${DAYS.map((n,i) => {
       const sc = dayScore(p, i);
-      const cls = sc == null ? 'n' : sc >= 7 ? 'g' : sc >= 5 ? 'y' : 'r';
+      const cls = sc == null ? 'n' : (mengeStatus(dayKcal(p.days[i])) === 'r' ? 'r' : sc >= 8 ? 'g' : sc >= 6 ? 'y' : 'r');
       return `<button aria-pressed="${S.day === i}" data-a="day" data-v="${i}" aria-label="${n}">${DSH[i]}
-        <span class="mini"><span class="dot ${cls}"></span> ${sc == null ? '–' : sc + '/9'}</span></button>`;
+        <span class="mini"><span class="dot ${cls}"></span> ${sc == null ? '–' : sc + '/10'}</span></button>`;
     }).join('')}</div>
-    <p class="small">Punkt am Tag: wie viele der 9 Lebensmittelgruppen im Zielbereich liegen.</p></div>`;
+    <p class="small">Punkt am Tag: wie viele der 10 Kriterien im Ziel liegen (9 Lebensmittelgruppen + Menge insgesamt).</p></div>`;
 
   h += `<div class="plan-grid"><div class="card"><div class="row"><h2>${DAYS[S.day]}</h2><span class="spacer"></span>
       <button data-a="copyday">Tag kopieren → ${S.day < 6 ? DAYS[S.day + 1] : DAYS[0]}</button>
@@ -565,7 +643,7 @@ function vPlan(){
         <button class="x" aria-label="${esc(it.n)} entfernen" data-a="rm" data-m="${m.id}" data-j="${j}">✕</button></span>`).join('') +
       `<button class="addbtn" data-a="open" data-m="${m.id}">＋ Hinzufügen</button></div></div>`;
   });
-  h += `</div><div class="card"><h3>Tagesbilanz ${DAYS[S.day]}</h3><p class="small">Strich = Empfehlung pro Tag</p>${balance(s, false)}
+  h += `</div><div class="card"><h3>Tagesbilanz ${DAYS[S.day]}</h3><p class="small">Strich = Empfehlung pro Tag</p>${mengeRow(dayKcal(d))}${balance(s, false)}
       <p class="small" style="margin-top:10px">Ausführliche Auswertung der ganzen Woche: Reiter „📊 Bewertung“.</p></div></div>`;
 
   h += `<div class="card"><h3>Sichern, teilen, drucken</h3><div class="row" style="margin-top:8px">
@@ -576,6 +654,12 @@ function vPlan(){
       <button data-a="clearplan">Ganzen Plan leeren</button></div>
       <p class="small">Alles wird nur auf diesem Gerät gespeichert. Nichts wird ins Internet übertragen.</p></div>`;
   return h;
+}
+function mengeRow(k){
+  const st = mengeStatus(k), w = Math.min(100, k / MENGE.max * 100), mk = MENGE.ref / MENGE.max * 100;
+  return `<div class="bal" style="border-bottom:2px solid var(--line);margin-bottom:4px"><span aria-hidden="true">⚖️</span><span class="nm">Menge insgesamt</span>
+      <span class="val ${st}">${mengeLabel(k)}</span>
+      <div class="bar" aria-hidden="true"><i style="width:${w}%;background:#8a948f"></i><b style="left:calc(${mk}% - 1px)"></b></div></div>`;
 }
 function balance(s, isAvg){
   return GROUPS.map(G => {
@@ -598,7 +682,7 @@ function vEval(){
   const starTxt = ['Da geht noch viel!','Guter Anfang!','Schon richtig gut!','Sehr ausgewogen!'][E.stars];
   h += `<div class="eval-top">
     <div class="card"><h3>Ausgewogenheit</h3><div class="stars" aria-label="${E.stars} von 3 Sternen">${'★'.repeat(E.stars)}<span style="color:#d5d0c4">${'★'.repeat(3 - E.stars)}</span></div>
-      <p><b>${starTxt}</b></p><p class="small">${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %) · ${E.n} von 7 Tagen geplant</p></div>
+      <p><b>${E.overDays.length ? 'Überernährung an ' + (E.overDays.length === 1 ? 'einem Tag' : E.overDays.length + ' Tagen') + ' – keine Sterne.' : starTxt}</b></p><p class="small">${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %) · ${E.n} von 7 Tagen geplant</p></div>
     <div class="card"><h3>Vergleich der Pläne</h3>
       ${S.plans.map((pp, i) => { const e = i === S.active ? E : other;
         return `<p>${i === S.active ? '▶ ' : ''}<b>${esc(pp.title)}</b>: ${e.n ? '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars) + ' · ' + Math.round(e.share * 100) + ' %' : 'noch leer'}</p>`; }).join('')}
@@ -606,12 +690,13 @@ function vEval(){
     <div class="card"><h3>Das klappt schon</h3>${E.strengths.length ? '<p>' + E.strengths.map(G => G.e + ' ' + esc(G.n)).join('<br>') + '</p>' : '<p class="small">Noch keine Gruppe im Mittel im Zielbereich.</p>'}</div>
   </div>`;
   h += `<div class="card"><h3>Deine wichtigsten Verbesserungen</h3>` +
-    (E.tips.length ? `<ol class="tips">${E.tips.map(t => `<li><span class="dot ${t.s}"></span> ${t.G ? '<b>' + esc(t.G.n) + ':</b> ' : ''}${esc(t.txt)}</li>`).join('')}</ol>` : '<p>Super – keine großen Baustellen!</p>') + `</div>`;
-  h += `<div class="plan-grid"><div class="card"><h3>Durchschnitt pro Tag</h3><p class="small">Strich = Empfehlung</p>${balance(E.avg, true)}</div>
+    (E.tips.length ? `<ol class="tips">${E.tips.map(t => `<li><span class="dot ${t.s}"></span> ${t.head ? '<b>' + esc(t.head) + ':</b> ' : ''}${esc(t.txt)}</li>`).join('')}</ol>` : '<p>Super – keine großen Baustellen!</p>') + `</div>`;
+  h += `<div class="plan-grid"><div class="card"><h3>Durchschnitt pro Tag</h3><p class="small">Strich = Empfehlung</p>${mengeRow(E.kcalAvg)}${balance(E.avg, true)}</div>
     <div class="card"><h3>Wochen-Checks</h3>${E.checks.map(c => `<div class="check"><span class="ic">${c.ok ? '✅' : '⚠️'}</span>
       <span>${esc(c.t)}<br><span class="small">${esc(c.tip)}</span></span><span class="val ${c.ok ? 'g' : 'y'}">${esc(c.v)}</span></div>`).join('')}</div></div>`;
   h += `<div class="card"><h3>Tag für Tag</h3><div style="overflow-x:auto"><table class="matrix"><thead><tr><th>Gruppe</th>${DSH.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>` +
     GROUPS.map(G => `<tr><td>${G.e} ${esc(G.s)}</td>${p.days.map((d,i) => E.st[i] ? `<td title="${E.sums[i][G.id]} / ${esc(G.ziel)}"><span class="dot ${E.st[i][G.id]}"></span> ${E.sums[i][G.id]}</td>` : '<td><span class="dot n"></span></td>').join('')}</tr>`).join('') +
+    `<tr><td><b>⚖️ Menge</b></td>${p.days.map((d,i) => E.menge[i] ? `<td><span class="dot ${E.menge[i]}"></span> <span class="small">${mengeLabel(E.kcal[i])}</span></td>` : '<td><span class="dot n"></span></td>').join('')}</tr>` +
     `</tbody></table></div><div class="legend" style="margin-top:8px"><span><span class="dot g"></span> im Ziel</span><span><span class="dot y"></span> knapp daneben</span><span><span class="dot r"></span> deutlich daneben</span><span><span class="dot n"></span> nicht geplant</span></div></div>`;
   h += `<div class="row"><button class="pri" data-a="print">🖨️ Plan + Bewertung drucken / als PDF</button></div>`;
   return h;
@@ -715,7 +800,7 @@ function vInfo(){
   <div class="plan-grid"><div class="card"><h3>Die Ernährungspyramide</h3>
     <p>Jedes Kästchen ist <b>eine Portion pro Tag</b>. Unten stehen die Lebensmittel, von denen man viel essen und trinken soll, oben die, von denen man wenig braucht.</p>
     <div class="pyr">${pyr}</div><p class="small" style="text-align:center">Vereinfacht nach der Ernährungspyramide des Bundeszentrums für Ernährung (BZfE)</p></div>
-  <div class="card"><h3>Empfehlung pro Tag</h3>${GROUPS.map(G => `<div class="bal" style="grid-template-columns:28px 1fr auto"><span>${G.e}</span><span class="nm">${esc(G.n)}</span><span class="val">${esc(G.ziel)}</span></div>`).join('')}
+  <div class="card"><h3>Empfehlung pro Tag</h3><div class="bal" style="grid-template-columns:28px 1fr auto"><span>⚖️</span><span class="nm">Menge insgesamt</span><span class="val">so viel, wie der Körper braucht</span></div>${GROUPS.map(G => `<div class="bal" style="grid-template-columns:28px 1fr auto"><span>${G.e}</span><span class="nm">${esc(G.n)}</span><span class="val">${esc(G.ziel)}</span></div>`).join('')}
     <p class="small">Pro Woche zusätzlich: Fisch 1–2×, Hülsenfrüchte mindestens 1×, Fleisch und Wurst höchstens 3×. Getreide möglichst als Vollkorn.</p></div></div>
   <div class="card"><h3>Das Handmaß: Wie groß ist eine Portion?</h3><div class="hand">
     <div>🍎 <b>Obst</b><br>ein Stück, das in eine Hand passt – Beeren: so viele, wie in beide Hände passen</div>
@@ -731,7 +816,7 @@ function vInfo(){
   <div class="card"><h3>Grenzen des Modells</h3><ul>
     <li>Die Richtwerte sind Durchschnittswerte. Wer viel Sport macht oder gerade wächst, braucht mehr.</li>
     <li>Die Zuordnung der Lebensmittel ist vereinfacht. Eine Pizza ist z. B. nicht immer gleich groß und gleich belegt.</li>
-    <li>Die App zählt Portionen, keine Kalorien, Vitamine oder Mineralstoffe.</li>
+    <li>Die App zählt Portionen. Für „Menge insgesamt“ schätzt sie im Hintergrund grob ab, wie viel Energie das Essen liefert. Die Zahlen sind ungenau und werden deshalb nicht angezeigt. Vitamine und Mineralstoffe werden nicht berechnet.</li>
     <li>Wie ein Essen zubereitet wird (frittiert oder gedünstet), wird nur grob berücksichtigt.</li>
     <li>Allergien, Unverträglichkeiten und religiöse oder kulturelle Essgewohnheiten kann die App nicht berücksichtigen.</li>
     <li>Ein einzelner Tag mit Kuchen ist kein Problem – entscheidend ist, was man meistens isst.</li></ul></div>
@@ -777,14 +862,16 @@ function buildPrint(){
     <table><thead><tr><th style="width:12%">Mahlzeit</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
     <tr><td><b>💧 Getränke</b></td>${p.days.map(d => `<td>${d.drinks} Gläser</td>`).join('')}</tr>` +
     MEALS.map(m => `<tr><td><b>${m.e} ${m.n}</b></td>${p.days.map(d => `<td>${d.meals[m.id].map(it => esc(it.e + ' ' + it.n)).join('<br>')}</td>`).join('')}</tr>`).join('') +
-    `<tr><td><b>Gruppen im Ziel</b></td>${p.days.map((d,i) => { const s = dayScore(p,i); return `<td>${s == null ? '–' : s + ' / 9'}</td>`; }).join('')}</tr></tbody></table>`;
+    `<tr><td><b>⚖️ Menge insgesamt</b></td>${p.days.map(d => `<td>${dayPlanned(d) ? mengeLabel(dayKcal(d)) : '–'}</td>`).join('')}</tr>` +
+    `<tr><td><b>Kriterien im Ziel</b></td>${p.days.map((d,i) => { const s = dayScore(p,i); return `<td>${s == null ? '–' : s + ' / 10'}</td>`; }).join('')}</tr></tbody></table>`;
   h += `<div class="pg"><h1>Bewertung</h1>`;
   if(!E.n){ h += '<p>Noch nichts eingetragen.</p></div>'; return h; }
   h += `<p><b>Ausgewogenheit:</b> ${'★'.repeat(E.stars)}${'☆'.repeat(3 - E.stars)} – ${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %), ${E.n} Tage geplant.</p>
     <table style="width:auto;min-width:60%"><thead><tr><th>Gruppe</th><th>Ø pro Tag</th><th>Empfehlung</th><th>Bewertung</th></tr></thead><tbody>` +
     GROUPS.map(G => { const st = status(G.id, E.avg[G.id]); return `<tr><td>${G.e} ${esc(G.n)}</td><td>${fmt(E.avg[G.id])}</td><td>${esc(G.ziel)}</td><td><span class="dot ${st}"></span> ${{g:'im Ziel',y:'knapp daneben',r:'deutlich daneben'}[st]}</td></tr>`; }).join('') +
+    `<tr><td>⚖️ Menge insgesamt</td><td>–</td><td>passend zum Bedarf</td><td><span class="dot ${mengeStatus(E.kcalAvg)}"></span> ${mengeLabel(E.kcalAvg)}</td></tr>` +
     `</tbody></table><p><b>Wochen-Checks:</b><br>${E.checks.map(c => `${c.ok ? '✅' : '⚠️'} ${esc(c.t)} (${esc(String(c.v))})`).join('<br>')}</p>
-    <p><b>Verbesserungstipps:</b><br>${E.tips.map((t,i) => `${i + 1}. ${t.G ? esc(t.G.n) + ': ' : ''}${esc(t.txt)}`).join('<br>') || '–'}</p>
+    <p><b>Verbesserungstipps:</b><br>${E.tips.map((t,i) => `${i + 1}. ${t.head ? esc(t.head) + ': ' : ''}${esc(t.txt)}`).join('<br>') || '–'}</p>
     <p><b>Das möchte ich ändern – und warum:</b></p><div class="lines"><div></div><div></div><div></div></div></div>`;
   return h;
 }
@@ -805,7 +892,8 @@ function confirmTap(key, btn, label){
 function addEntry(planIdx, day, meal, src){
   const arr = S.plans[planIdx].days[day].meals[meal];
   if(arr.length >= 20){ toast('Maximal 20 Einträge pro Mahlzeit'); return false; }
-  arr.push({n:src.n, e:src.e, g:Object.assign({}, src.g), k:(src.k || []).slice()}); save(); return true;
+  const en = {n:src.n, e:src.e, g:Object.assign({}, src.g), k:(src.k || []).slice()}; if(typeof src.kc === 'number') en.kc = src.kc;
+  arr.push(en); save(); return true;
 }
 function download(name, obj){
   try{
