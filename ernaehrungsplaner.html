@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ernährungsplaner</title>
+<!--
+  Ernährungsplaner – Biologie Jahrgang 7 (Stoffwechsel / Ernährung)
+  Eine Datei, offline nutzbar, keine externen Bibliotheken, keine Datenübertragung.
+  Alle Eingaben bleiben im Browser des Geräts (localStorage).
+
+  LEHRKRAFT: Eigene Rezepte für alle SuS ergänzen -> im Script das Array RECIPES erweitern
+  (gleiches Format wie die vorhandenen Einträge). Rezepte von SuS kann man über
+  "Rezepte importieren" einlesen, prüfen und als JSON-Datei weitergeben.
+-->
+<style>
+:root{
+  --bg:#f6f3ea;--card:#ffffff;--ink:#22312b;--muted:#5b6862;--line:#e2dccd;
+  --acc:#2a7f62;--acc-d:#1f6149;--acc-l:#e6f2ec;
+  --g:#2e9d5b;--g-l:#e3f4ea;--y:#d99a0b;--y-l:#fdf2d6;--r:#cf4a3f;--r-l:#fbe5e2;
+  --rad:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.2;margin:0}
+h2{font-size:1.35rem}
+h3{font-size:1.08rem}
+p{margin:.4em 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;min-width:48px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  padding:0 16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button.warn{background:var(--r);border-color:var(--r);color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7cc4a6;outline-offset:2px}
+input[type=text],input[type=search],input[type=number],textarea,select{
+  min-height:48px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+textarea{min-height:130px;resize:vertical}
+label{font-weight:600;display:block;margin:12px 0 6px}
+.small{font-size:.88rem;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.hidden{display:none!important}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:var(--acc);color:#fff;
+  padding:10px max(16px,env(safe-area-inset-left)) 0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.brand{display:flex;align-items:center;gap:10px;padding-bottom:8px}
+.brand h1{font-size:1.25rem}
+.brand .logo{font-size:1.6rem}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex-shrink:0;background:transparent;border:0;color:#d8efe5;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--acc-d)}
+main{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin-bottom:14px}
+.banner{background:var(--y-l);border:1px solid #f0d58c;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.tipbox{background:#fffbea;border:1px solid #f1df9b;border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.tipbox ul{margin:.3em 0;padding-left:1.2em}
+.sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+
+/* Segment + Chips */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{border:0;border-radius:11px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.days button{padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;font-weight:600}
+.days button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.days .mini{font-size:.75rem;font-weight:500;opacity:.9}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.dot.g{background:var(--g)}.dot.y{background:var(--y)}.dot.r{background:var(--r)}.dot.n{background:#d5d0c4}
+
+/* Planbereich */
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:860px){.plan-grid{grid-template-columns:1fr}}
+.meal{border-top:1px solid var(--line);padding:12px 0}
+.meal:first-of-type{border-top:0}
+.meal h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:24px;background:#fbfaf6;min-height:48px;padding-left:12px}
+.chip .x{border:0;background:transparent;min-width:44px;min-height:46px;padding:0;color:var(--muted);font-size:1.1rem;border-radius:24px}
+.chip .em{margin-right:6px;font-size:1.2rem}
+.addbtn{border-style:dashed;color:var(--acc-d);font-weight:600}
+.drinks{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.glasses{font-size:1.3rem;letter-spacing:2px;min-width:120px}
+.step{display:inline-flex;align-items:center;gap:6px}
+.step button{font-size:1.3rem;font-weight:700;padding:0}
+.step output{min-width:2.2em;text-align:center;font-weight:700;font-size:1.1rem}
+
+/* Bilanz-Zeilen */
+.bal{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.bal:last-child{border-bottom:0}
+.bal .nm{font-weight:600;font-size:.95rem}
+.bar{grid-column:2/4;height:12px;background:#eeeae0;border-radius:8px;position:relative;overflow:visible}
+.bar i{display:block;height:100%;border-radius:8px}
+.bar b{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px}
+.val{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.val.g{color:var(--g)}.val.y{color:#a87400}.val.r{color:var(--r)}
+
+/* Bewertung */
+.eval-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.stars{font-size:2rem;letter-spacing:4px;color:#e0a100}
+.matrix{width:100%;border-collapse:collapse;font-size:.95rem}
+.matrix th,.matrix td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.check{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.check:last-child{border-bottom:0}
+.check .ic{font-size:1.4rem;text-align:center}
+.tips li{margin:.45em 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+
+/* Rezepte */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.filters button,.seg button{flex-shrink:0}
+.filters button[aria-pressed=true]{background:var(--acc-l);border-color:var(--acc);color:var(--acc-d);font-weight:600}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rcard{text-align:left;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:150px;border-radius:var(--rad)}
+.rcard .big{font-size:2rem}
+.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:20px;background:var(--acc-l);color:var(--acc-d);margin:2px 4px 2px 0;font-weight:600}
+.tag.own{background:#efe6f6;color:#6b3f8a}
+.pp{display:flex;flex-wrap:wrap;gap:6px}
+.pp span{display:inline-flex;gap:4px;align-items:center;border-radius:20px;padding:4px 10px;font-size:.9rem;font-weight:600;color:#fff}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+@media (max-width:760px){.detail-grid{grid-template-columns:1fr}}
+ol.steps li,ul.zut li{margin:.35em 0}
+.gsteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.gstep{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;background:#fbfaf6}
+.emo-pick{display:flex;flex-wrap:wrap;gap:6px}
+.emo-pick button{font-size:1.5rem;padding:0}
+.emo-pick button[aria-pressed=true]{background:var(--acc-l);border-color:var(--acc)}
+.target-pick{display:flex;flex-direction:column;gap:10px}
+.target-pick .seg{align-self:flex-start}
+
+/* Auswahl-Fenster */
+.overlay{position:fixed;inset:0;background:rgba(20,30,25,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:min(1100px,100%);max-height:92vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sheet-head{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px}
+.sheet-body{overflow-y:auto;padding:12px 16px 24px;-webkit-overflow-scrolling:touch}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.cats button{white-space:nowrap;flex-shrink:0}
+.cats button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;min-height:84px}
+.tile .em{font-size:1.6rem}
+.tile .nm{font-weight:600;font-size:.95rem}
+.tile .gp{font-size:.78rem;color:var(--muted)}
+.cur{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-height:20px}
+
+/* Info */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.pyr .lv{display:flex;gap:6px;justify-content:center}
+.pyr .bx{width:52px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:2px solid rgba(0,0,0,.08)}
+.pyr .lab{font-size:.85rem;color:var(--muted);text-align:center}
+.hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.hand div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfaf6}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:#fff;
+  padding:12px 18px;border-radius:24px;z-index:80;transition:transform .25s;max-width:90vw;text-align:center}
+#toast.on{transform:translateX(-50%) translateY(0)}
+#print{display:none}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:10.5pt}
+  header,main,#toast,.overlay{display:none!important}
+  #print{display:block}
+  #print h1{font-size:16pt;margin-bottom:4px}
+  #print table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #print td,#print th{border:1px solid #999;padding:3px 4px;vertical-align:top;font-size:9pt}
+  #print th{background:#eee}
+  #print .pg{page-break-before:always}
+  #print .lines div{border-bottom:1px dotted #777;height:9mm}
+  .dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true">🥗</span><h1>Ernährungsplaner</h1>
+    <span class="spacer"></span><span class="small" style="color:#cfe9de">Bio 7 · Ernährung</span></div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<main id="app"></main>
+<div id="overlay" class="overlay hidden" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   1. FACHDATEN
+   Richtwerte: Ernährungspyramide des BZfE (Handmaß, Portionen pro Tag),
+   Darstellung der Verbraucherzentrale, Stand 11/2024. Gemüse/Obst 3 + 2.
+   G = grüner Bereich, Y = gelbe Bereiche (alles andere = rot).
+   ===================================================================== */
+const GROUPS = [
+  {id:'getraenke',n:'Getränke',s:'Getränke',e:'💧',c:'#4f9fd9',t:6,ziel:'6 Gläser',G:[[6,99]],Y:[[4,5]],
+    low:'Trink mehr: Wasser oder ungesüßten Tee – stell dir eine Flasche auf den Tisch.',high:''},
+  {id:'gemuese',n:'Gemüse',s:'Gemüse',e:'🥦',c:'#3fa34d',t:3,ziel:'3 Portionen',G:[[3,99]],Y:[[2,2]],
+    low:'Mehr Gemüse: Rohkost-Sticks in der Pause oder ein Salat zum Abendessen.',high:''},
+  {id:'obst',n:'Obst',s:'Obst',e:'🍎',c:'#ee8a2f',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,5]],
+    low:'Ein Stück Obst als Snack am Nachmittag passt fast immer.',
+    high:'Obst ist gesund, enthält aber Fruchtzucker – tausche eine Portion Obst gegen Gemüse.'},
+  {id:'getreide',n:'Getreide & Kartoffeln',s:'Getreide',e:'🍞',c:'#cf9a35',t:4,ziel:'4 Portionen',G:[[3,5]],Y:[[2,2],[6,6]],
+    low:'Ergänze Brot, Haferflocken, Nudeln, Reis oder Kartoffeln – sie liefern lange Energie.',
+    high:'Etwas weniger Brot oder Nudeln – dafür mehr Gemüse auf den Teller.'},
+  {id:'milch',n:'Milch & Milchprodukte',s:'Milch',e:'🥛',c:'#6f9cc4',t:2,ziel:'2 Portionen',G:[[2,3]],Y:[[1,1],[4,4]],
+    low:'Joghurt, Quark, Käse oder ein Glas Milch liefern Calcium für Knochen und Zähne.',
+    high:'Etwas weniger Milchprodukte reicht auch – 2 bis 3 Portionen am Tag genügen.'},
+  {id:'eiweiss',n:'Fleisch, Fisch, Ei, Hülsenfrüchte',s:'Fl./Fisch/Ei/Hülsenfr.',e:'🐟',c:'#bb5f52',t:1,ziel:'1 Portion',G:[[1,1]],Y:[[0,0],[2,2]],
+    low:'Plane pro Tag eine Portion Fisch, Ei, Fleisch oder Hülsenfrüchte (Linsen, Bohnen) ein.',
+    high:'Fleisch, Wurst & Co. nur einmal am Tag – zum Beispiel abends ein Brot mit Käse oder Hummus.'},
+  {id:'nuesse',n:'Nüsse & Samen',s:'Nüsse',e:'🥜',c:'#9a7148',t:1,ziel:'1 Portion',G:[[1,2]],Y:[[0,0],[3,99]],
+    low:'Eine kleine Handvoll Nüsse oder Kerne – zum Beispiel im Müsli.',
+    high:'Nüsse sind gesund, aber sehr fettreich – eine kleine Handvoll am Tag genügt.'},
+  {id:'fette',n:'Fette & Öle',s:'Fette',e:'🫒',c:'#c2a11e',t:2,ziel:'2 Esslöffel',G:[[1,2]],Y:[[0,0],[3,3]],
+    low:'Ein wenig Fett gehört dazu – z. B. 1 Esslöffel Rapsöl im Salat.',
+    high:'Spar bei Butter, Mayo und Frittiertem (Pommes, Bratwurst) – lieber wenig Rapsöl.'},
+  {id:'extras',n:'Süßes & Snacks',s:'Extras',e:'🍫',c:'#bd68ad',t:1,ziel:'höchstens 1',G:[[0,1]],Y:[[2,2]],
+    low:'',high:'Süßes, Chips und Limo höchstens 1 Portion am Tag – ein Stück Obst ist eine gute Alternative.'}
+];
+const GMAP = Object.fromEntries(GROUPS.map(g => [g.id, g]));
+
+const MEALS = [
+  {id:'fr',n:'Frühstück',e:'🌅'},
+  {id:'pa',n:'Pause (Schule)',e:'🎒'},
+  {id:'mi',n:'Mittagessen',e:'🍽️'},
+  {id:'sn',n:'Nachmittag',e:'🍏'},
+  {id:'ab',n:'Abendessen',e:'🌙'}
+];
+const DAYS = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const DSH = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+
+/* Lebensmittel: [Name, Emoji, Portionen, Merkmale]
+   Merkmale: vk = Vollkorn, fisch, fleisch, ei, hue = Hülsenfrüchte */
+const F = (n, e, g, k) => ({n, e, g, k: k || []});
+const CATS = [
+  {id:'gemuese',n:'Gemüse',e:'🥦',items:[
+    F('Möhre','🥕',{gemuese:1}),F('Paprika','🫑',{gemuese:1}),F('Gurke','🥒',{gemuese:1}),F('Tomate','🍅',{gemuese:1}),
+    F('Brokkoli','🥦',{gemuese:1}),F('Salat','🥬',{gemuese:1}),F('Mais','🌽',{gemuese:1}),F('Zucchini','🥒',{gemuese:1}),
+    F('Erbsen','🌱',{gemuese:1}),F('Blumenkohl','🥦',{gemuese:1}),F('Spinat','🥬',{gemuese:1}),
+    F('Rohkost-Sticks','🥕',{gemuese:1}),F('Gemüsesuppe','🍲',{gemuese:1})]},
+  {id:'obst',n:'Obst',e:'🍎',items:[
+    F('Apfel','🍎',{obst:1}),F('Banane','🍌',{obst:1}),F('Birne','🍐',{obst:1}),F('Erdbeeren','🍓',{obst:1}),
+    F('Weintrauben','🍇',{obst:1}),F('Orange','🍊',{obst:1}),F('Mandarinen','🍊',{obst:1}),F('Kiwi','🥝',{obst:1}),
+    F('Heidelbeeren','🫐',{obst:1}),F('Obstsalat','🥣',{obst:1}),F('Trockenobst (kleine Handvoll)','🍑',{obst:1})]},
+  {id:'getreide',n:'Getreide & Kartoffeln',e:'🍞',items:[
+    F('Vollkornbrot (1 Scheibe)','🍞',{getreide:1},['vk']),F('Vollkornbrötchen','🥯',{getreide:1},['vk']),
+    F('Brötchen (hell)','🥖',{getreide:1}),F('Toast (hell, 2 Scheiben)','🍞',{getreide:1}),
+    F('Knäckebrot (2 Scheiben)','🍞',{getreide:1},['vk']),F('Haferflocken','🥣',{getreide:1},['vk']),
+    F('Müsli ohne Zucker','🥣',{getreide:1},['vk']),F('Cornflakes / Schoko-Müsli','🥣',{getreide:1,extras:1}),
+    F('Nudeln','🍝',{getreide:1}),F('Vollkornnudeln','🍝',{getreide:1},['vk']),F('Reis','🍚',{getreide:1}),
+    F('Naturreis','🍚',{getreide:1},['vk']),F('Kartoffeln','🥔',{getreide:1}),F('Pommes','🍟',{getreide:1,fette:1}),
+    F('Croissant','🥐',{getreide:1,fette:1})]},
+  {id:'milch',n:'Milch',e:'🥛',items:[
+    F('Milch (1 Glas)','🥛',{milch:1}),F('Naturjoghurt','🥛',{milch:1}),F('Quark','🥛',{milch:1}),
+    F('Käse (1–2 Scheiben)','🧀',{milch:1}),F('Frischkäse','🧀',{milch:1}),F('Mozzarella','🧀',{milch:1}),
+    F('Fruchtjoghurt','🍓',{milch:1,extras:1}),F('Kakao (1 Glas)','🥛',{milch:1,extras:1}),F('Pudding','🍮',{milch:1,extras:1})]},
+  {id:'eiweiss',n:'Fleisch · Fisch · Ei · Hülsenfrüchte',e:'🐟',items:[
+    F('Hähnchen','🍗',{eiweiss:1},['fleisch']),F('Rind / Schwein','🥩',{eiweiss:1},['fleisch']),
+    F('Wurst / Aufschnitt','🥓',{eiweiss:1},['fleisch']),F('Bratwurst','🌭',{eiweiss:1,fette:1},['fleisch']),
+    F('Fisch (z. B. Lachs)','🐟',{eiweiss:1},['fisch']),F('Fischstäbchen','🐟',{eiweiss:1,fette:1},['fisch']),
+    F('Thunfisch','🐟',{eiweiss:1},['fisch']),F('Ei','🥚',{eiweiss:1},['ei']),
+    F('Linsen / Bohnen / Kichererbsen','🫘',{eiweiss:1},['hue']),F('Hummus','🫘',{eiweiss:1},['hue']),
+    F('Tofu','🫘',{eiweiss:1},['hue'])]},
+  {id:'nuesse',n:'Nüsse',e:'🥜',items:[
+    F('Nüsse (kleine Handvoll)','🥜',{nuesse:1}),F('Kerne / Samen','🌻',{nuesse:1}),F('Erdnussbutter (1 EL)','🥜',{nuesse:1})]},
+  {id:'fette',n:'Fette & Öle',e:'🫒',items:[
+    F('Butter (1 EL)','🧈',{fette:1}),F('Margarine (1 EL)','🧈',{fette:1}),
+    F('Rapsöl / Olivenöl (1 EL)','🫒',{fette:1}),F('Mayonnaise / Remoulade','🫙',{fette:1})]},
+  {id:'extras',n:'Süßes & Snacks',e:'🍫',items:[
+    F('Schokolade','🍫',{extras:1}),F('Gummibärchen','🍬',{extras:1}),F('Kekse','🍪',{extras:1}),
+    F('Kuchen','🍰',{extras:1}),F('Eis','🍦',{extras:1}),F('Chips','🥔',{extras:1}),F('Salzstangen','🥨',{extras:1}),
+    F('Nuss-Nougat-Creme','🍫',{extras:1}),F('Limo / Cola (1 Glas)','🥤',{extras:1}),
+    F('Eistee (1 Glas)','🥤',{extras:1}),F('Saft pur (1 Glas)','🧃',{extras:1})]},
+  {id:'fertig',n:'Gerichte & Fast Food',e:'🍕',items:[
+    F('Pizza','🍕',{getreide:2,milch:1,fette:1}),F('Burger','🍔',{getreide:1,eiweiss:1,fette:1},['fleisch']),
+    F('Döner','🥙',{getreide:2,eiweiss:1,gemuese:1,fette:1},['fleisch']),
+    F('Falafel-Wrap','🌯',{getreide:1,eiweiss:1,gemuese:1,fette:1},['hue']),
+    F('Nudeln mit Tomatensoße','🍝',{getreide:2,gemuese:1}),
+    F('Lasagne','🍲',{getreide:1,milch:1,eiweiss:1,fette:1},['fleisch']),
+    F('Currywurst mit Pommes','🌭',{getreide:1,eiweiss:1,fette:2,extras:1},['fleisch']),
+    F('Schnitzel mit Pommes','🍖',{getreide:1,eiweiss:1,fette:2},['fleisch']),
+    F('Fischstäbchen mit Kartoffelbrei','🐟',{getreide:1,eiweiss:1,milch:1,fette:1},['fisch']),
+    F('Sushi','🍣',{getreide:1,eiweiss:1},['fisch']),
+    F('Pfannkuchen','🥞',{getreide:1,milch:1,fette:1}),
+    F('Milchreis mit Zimt & Zucker','🍚',{getreide:1,milch:1,extras:1})]}
+];
+
+/* Rezeptsammlung (von der Lehrkraft gepflegt). g = Pyramiden-Portionen pro Person. */
+const RECIPES = [
+  {id:'r01',n:'Overnight Oats mit Beeren',e:'🥣',meal:['fr'],veg:true,min:10,p:1,
+   z:['4 EL Haferflocken (40 g)','100 g Naturjoghurt','50 ml Milch','1 Handvoll Beeren (frisch oder TK)','1 TL gehackte Nüsse'],
+   s:['Haferflocken, Joghurt und Milch in einem Glas verrühren.','Abgedeckt über Nacht in den Kühlschrank stellen.','Morgens Beeren und Nüsse darüber geben.'],
+   g:{getreide:1,milch:1,obst:1,nuesse:1},k:['vk']},
+  {id:'r02',n:'Apfel-Zimt-Müsli',e:'🍏',meal:['fr'],veg:true,min:5,p:1,
+   z:['5 EL Haferflocken','1 Apfel','1 Glas Milch (200 ml)','1 EL Sonnenblumenkerne','1 Prise Zimt'],
+   s:['Apfel waschen und klein schneiden oder reiben.','Mit Haferflocken, Kernen und Zimt in eine Schale geben.','Milch darübergießen.'],
+   g:{getreide:1,obst:1,milch:1,nuesse:1},k:['vk']},
+  {id:'r03',n:'Vollkornbrot mit Frischkäse & Gemüsesticks',e:'🥪',meal:['fr','pa'],veg:true,min:10,p:1,
+   z:['2 Scheiben Vollkornbrot','2 EL Frischkäse','½ Paprika','½ Gurke','1 Möhre','Schnittlauch'],
+   s:['Brote mit Frischkäse bestreichen, Schnittlauch darüber schneiden.','Gemüse waschen und in Sticks schneiden.','Alles in eine Brotdose packen.'],
+   g:{getreide:2,milch:1,gemuese:1},k:['vk']},
+  {id:'r04',n:'Bunte Wraps mit Hummus',e:'🌯',meal:['pa','ab'],veg:true,min:15,p:2,
+   z:['2 Vollkorn-Tortillas','4 EL Hummus','1 Paprika','½ Gurke','1 Möhre','4 Salatblätter'],
+   s:['Gemüse waschen, Paprika und Gurke in Streifen schneiden, Möhre raspeln.','Tortillas mit Hummus bestreichen.','Salat und Gemüse darauf legen, fest aufrollen und halbieren.'],
+   g:{getreide:1,gemuese:1,eiweiss:1},k:['vk','hue']},
+  {id:'r05',n:'Rote Linsensuppe',e:'🍲',meal:['mi','ab'],veg:true,min:30,p:4,
+   z:['200 g rote Linsen','3 Möhren','2 Kartoffeln','1 Zwiebel','1 EL Rapsöl','1 l Gemüsebrühe','Saft von ½ Zitrone','Salz, Pfeffer, Kreuzkümmel'],
+   s:['Zwiebel, Möhren und Kartoffeln schälen und klein würfeln.','Zwiebel in Öl andünsten, Gemüse und Linsen dazugeben.','Mit Brühe auffüllen und 20 Minuten köcheln lassen.','Pürieren, mit Zitrone und Gewürzen abschmecken.'],
+   g:{eiweiss:1,gemuese:1,getreide:1,fette:1},k:['hue']},
+  {id:'r06',n:'Vollkornnudeln mit Tomaten-Gemüse-Soße',e:'🍝',meal:['mi','ab'],veg:true,min:25,p:4,
+   z:['400 g Vollkornnudeln','1 Zucchini','1 Paprika','1 Zwiebel','1 Packung passierte Tomaten (500 g)','2 EL Olivenöl','4 EL geriebener Käse','Oregano, Salz, Pfeffer'],
+   s:['Nudeln nach Packungsanweisung kochen.','Zwiebel, Zucchini und Paprika würfeln und im Öl anbraten.','Passierte Tomaten dazugeben, 10 Minuten köcheln, würzen.','Mit den Nudeln mischen und mit Käse bestreuen.'],
+   g:{getreide:2,gemuese:2,fette:1,milch:1},k:['vk']},
+  {id:'r07',n:'Ofenkartoffeln mit Kräuterquark',e:'🥔',meal:['mi','ab'],veg:true,min:40,p:4,
+   z:['1 kg Kartoffeln','2 Paprika','2 Möhren','1 Zucchini','2 EL Rapsöl','500 g Magerquark','etwas Milch','Kräuter (z. B. Schnittlauch, Petersilie)','Salz, Pfeffer'],
+   s:['Ofen auf 200 °C vorheizen.','Kartoffeln und Gemüse waschen, in Spalten schneiden, mit Öl und Salz mischen.','Auf dem Blech ca. 30 Minuten backen.','Quark mit etwas Milch glatt rühren, Kräuter untermischen, würzen.'],
+   g:{getreide:2,gemuese:2,milch:1,fette:1}},
+  {id:'r08',n:'Lachs mit Naturreis & Brokkoli',e:'🐟',meal:['mi','ab'],veg:false,min:30,p:2,
+   z:['2 Lachsfilets','150 g Naturreis','1 Brokkoli','1 EL Rapsöl','½ Zitrone','Salz, Pfeffer'],
+   s:['Reis nach Packungsanweisung kochen.','Brokkoli in Röschen teilen und 5 Minuten in Salzwasser garen.','Lachs im Öl von jeder Seite 3–4 Minuten braten.','Mit Zitronensaft beträufeln und zusammen anrichten.'],
+   g:{eiweiss:1,getreide:2,gemuese:1,fette:1},k:['fisch','vk']},
+  {id:'r09',n:'Chili sin Carne',e:'🌶️',meal:['mi','ab'],veg:true,min:35,p:4,
+   z:['1 Dose Kidneybohnen','1 Dose Mais','2 Paprika','1 Zwiebel','1 Dose gehackte Tomaten','1 EL Rapsöl','250 g Reis','Paprikapulver, Kreuzkümmel, Salz'],
+   s:['Reis kochen.','Zwiebel und Paprika würfeln und im Öl anbraten.','Tomaten, abgespülte Bohnen und Mais dazugeben.','15 Minuten köcheln lassen und würzen. Mit Reis servieren.'],
+   g:{eiweiss:1,gemuese:2,getreide:2,fette:1},k:['hue']},
+  {id:'r10',n:'Rührei mit Tomate & Vollkornbrot',e:'🍳',meal:['fr','ab'],veg:true,min:10,p:1,
+   z:['2 Eier','2 EL Milch','1 Tomate','Schnittlauch','2 Scheiben Vollkornbrot','1 TL Butter','Salz'],
+   s:['Eier mit Milch und Salz verquirlen.','Butter in der Pfanne schmelzen, Eier bei mittlerer Hitze stocken lassen.','Tomate würfeln, mit Schnittlauch über das Rührei geben.','Mit Vollkornbrot servieren.'],
+   g:{eiweiss:1,getreide:2,gemuese:1,fette:1},k:['ei','vk']},
+  {id:'r11',n:'Couscous-Salat mit Feta',e:'🥗',meal:['pa','mi'],veg:true,min:20,p:2,
+   z:['120 g Vollkorn-Couscous','1 Gurke','2 Tomaten','1 Paprika','80 g Feta','2 EL Olivenöl','Saft von ½ Zitrone','Minze oder Petersilie'],
+   s:['Couscous mit heißem Wasser übergießen und 5 Minuten quellen lassen.','Gemüse klein würfeln, Feta zerbröseln.','Alles mit Öl, Zitrone und Kräutern mischen.'],
+   g:{getreide:1,gemuese:2,milch:1,fette:1},k:['vk']},
+  {id:'r12',n:'Hähnchen-Gemüse-Pfanne mit Reis',e:'🍗',meal:['mi','ab'],veg:false,min:30,p:4,
+   z:['400 g Hähnchenbrust','2 Paprika','2 Möhren','1 Zucchini','2 EL Rapsöl','2 EL Sojasoße','250 g Reis'],
+   s:['Reis kochen.','Hähnchen in Streifen schneiden und im Öl rundum anbraten.','Gemüse in Streifen schneiden, dazugeben und 8 Minuten mitbraten.','Mit Sojasoße abschmecken.'],
+   g:{eiweiss:1,gemuese:2,getreide:2,fette:1},k:['fleisch']},
+  {id:'r13',n:'Bananen-Beeren-Smoothie',e:'🥤',meal:['sn','fr'],veg:true,min:5,p:2,
+   z:['1 Banane','150 g Beeren (TK)','200 g Naturjoghurt','150 ml Milch'],
+   s:['Alle Zutaten in einen Mixer geben.','Fein pürieren und sofort trinken.'],
+   g:{obst:1,milch:1}},
+  {id:'r14',n:'Joghurt mit Obst & Nüssen',e:'🍓',meal:['sn','fr'],veg:true,min:5,p:1,
+   z:['150 g Naturjoghurt','1 Handvoll Obst (z. B. Apfel, Beeren)','1 EL Nüsse oder Kerne','evtl. 1 TL Honig'],
+   s:['Obst klein schneiden.','Mit Joghurt in eine Schale geben, Nüsse darüber streuen.'],
+   g:{milch:1,obst:1,nuesse:1}}
+];
+
+/* =====================================================================
+   2. ZUSTAND & SPEICHERN (nur auf diesem Gerät)
+   ===================================================================== */
+const KEY = 'bio7-ernaehrungsplaner-v1';
+const newDay = () => ({drinks:0, meals:{fr:[],pa:[],mi:[],sn:[],ab:[]}});
+const newPlan = t => ({title:t, days:Array.from({length:7}, newDay)});
+let S = {tab:'plan', active:0, day:0, plans:[newPlan('Plan A'), newPlan('Plan B')], own:[]};
+let UI = {tip:{}, rFilter:'alle', rSearch:'', rView:null, rEdit:null, sheet:null, cat:'gemuese', pick:null};
+let storageOK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && Array.isArray(d.plans) && d.plans.length === 2){
+        S.plans = d.plans.map(p => sanitizePlan(p));
+        S.own = Array.isArray(d.own) ? d.own.map(sanitizeRecipe).filter(Boolean) : [];
+        S.active = d.active === 1 ? 1 : 0;
+      }
+    }
+  }catch(e){ storageOK = false; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({plans:S.plans, own:S.own, active:S.active})); storageOK = true; }
+  catch(e){ storageOK = false; }
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampInt = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
+
+function sanitizeG(g){
+  const o = {};
+  if(g && typeof g === 'object') GROUPS.forEach(G => { const v = clampInt(g[G.id], 0, 9); if(v) o[G.id] = v; });
+  return o;
+}
+function sanitizeEntry(x){
+  if(!x || typeof x !== 'object') return null;
+  return {n:String(x.n || 'Eintrag').slice(0,60), e:String(x.e || '🍽️').slice(0,4), g:sanitizeG(x.g),
+          k:Array.isArray(x.k) ? x.k.filter(t => ['vk','fisch','fleisch','ei','hue'].includes(t)) : []};
+}
+function sanitizePlan(p){
+  const out = newPlan(String((p && p.title) || 'Plan').slice(0,40));
+  if(p && Array.isArray(p.days)) p.days.slice(0,7).forEach((d, i) => {
+    out.days[i].drinks = clampInt(d && d.drinks, 0, 15);
+    MEALS.forEach(m => {
+      const arr = d && d.meals && Array.isArray(d.meals[m.id]) ? d.meals[m.id] : [];
+      out.days[i].meals[m.id] = arr.slice(0,20).map(sanitizeEntry).filter(Boolean);
+    });
+  });
+  return out;
+}
+function sanitizeRecipe(r){
+  if(!r || typeof r !== 'object' || !r.n) return null;
+  const lines = a => Array.isArray(a) ? a.map(x => String(x).slice(0,200)).filter(x => x.trim()).slice(0,30) : [];
+  return {id:String(r.id || ('u' + uid())), n:String(r.n).slice(0,60), e:String(r.e || '🍽️').slice(0,4),
+    meal:Array.isArray(r.meal) ? r.meal.filter(m => MEALS.some(M => M.id === m)) : [],
+    veg:!!r.veg, min:clampInt(r.min, 0, 600), p:clampInt(r.p || 1, 1, 20), z:lines(r.z), s:lines(r.s),
+    g:sanitizeG(r.g), k:Array.isArray(r.k) ? r.k.filter(t => ['vk','fisch','fleisch','ei','hue'].includes(t)) : [], own:true};
+}
+const plan = () => S.plans[S.active];
+const allRecipes = () => RECIPES.concat(S.own);
+
+/* =====================================================================
+   3. BEWERTUNG
+   ===================================================================== */
+function zero(){ return Object.fromEntries(GROUPS.map(g => [g.id, 0])); }
+function dayPlanned(d){ return d.drinks > 0 || MEALS.some(m => d.meals[m.id].length); }
+function daySum(d){
+  const s = zero(); s.getraenke += d.drinks;
+  MEALS.forEach(m => d.meals[m.id].forEach(it => { for(const k in it.g) if(k in s) s[k] += it.g[k]; }));
+  return s;
+}
+function status(gid, v){
+  const G = GMAP[gid]; v = Math.round(v);
+  if(G.G.some(([a,b]) => v >= a && v <= b)) return 'g';
+  if(G.Y.some(([a,b]) => v >= a && v <= b)) return 'y';
+  return 'r';
+}
+function direction(gid, v){ return Math.round(v) < GMAP[gid].G[0][0] ? 'low' : 'high'; }
+
+function evaluate(p){
+  const idx = p.days.map((d,i) => dayPlanned(d) ? i : -1).filter(i => i >= 0);
+  const n = idx.length;
+  const sums = p.days.map(daySum);
+  const st = p.days.map((d,i) => dayPlanned(d) ? Object.fromEntries(GROUPS.map(G => [G.id, status(G.id, sums[i][G.id])])) : null);
+  const avg = zero();
+  if(n) GROUPS.forEach(G => { avg[G.id] = idx.reduce((a,i) => a + sums[i][G.id], 0) / n; });
+  let green = 0, total = 0;
+  idx.forEach(i => GROUPS.forEach(G => { total++; if(st[i][G.id] === 'g') green++; }));
+  const share = total ? green / total : 0;
+  const stars = !n ? 0 : share >= .8 ? 3 : share >= .6 ? 2 : share >= .35 ? 1 : 0;
+
+  // Wochen-Checks
+  let fisch = 0, fleisch = 0, hue = 0, vk = 0, getr = 0, frDays = 0; const names = new Set();
+  idx.forEach(i => {
+    const d = p.days[i];
+    if(d.meals.fr.length) frDays++;
+    MEALS.forEach(m => d.meals[m.id].forEach(it => {
+      names.add(it.n);
+      if(it.k.includes('fisch')) fisch++;
+      if(it.k.includes('fleisch')) fleisch++;
+      if(it.k.includes('hue')) hue++;
+      const gg = it.g.getreide || 0; getr += gg; if(it.k.includes('vk')) vk += gg;
+    }));
+  });
+  const vkPct = getr ? Math.round(vk / getr * 100) : 0;
+  const checks = [
+    {ok:fisch >= 1, t:'Fisch mindestens 1× pro Woche', v:fisch + '×', tip:'Fisch liefert Jod und gesunde Omega-3-Fette.'},
+    {ok:fleisch <= 3, t:'Fleisch & Wurst höchstens 3× pro Woche', v:fleisch + '×', tip:'Weniger Fleisch und Wurst ist gut für die Gesundheit und für das Klima.'},
+    {ok:hue >= 1, t:'Hülsenfrüchte mindestens 1× pro Woche', v:hue + '×', tip:'Linsen, Bohnen und Kichererbsen liefern Eiweiß und Ballaststoffe.'},
+    {ok:getr > 0 && vkPct >= 50, t:'Mindestens die Hälfte der Getreide-Portionen Vollkorn', v:vkPct + ' %', tip:'Vollkorn enthält mehr Ballaststoffe und macht länger satt.'},
+    {ok:n > 0 && frDays === n, t:'An jedem geplanten Tag ein Frühstück', v:frDays + '/' + n, tip:'Ein Frühstück gibt Energie für den Schulvormittag.'},
+    {ok:names.size >= 20, t:'Abwechslung: mindestens 20 verschiedene Lebensmittel/Gerichte', v:names.size, tip:'Je bunter der Plan, desto mehr verschiedene Nährstoffe.'}
+  ];
+
+  // Tipps: schwächste Gruppen zuerst (rot vor gelb, große Abweichung zuerst)
+  const tips = [];
+  if(n) GROUPS.map(G => {
+    const s = status(G.id, avg[G.id]); const dir = direction(G.id, avg[G.id]);
+    const lo = G.G[0][0], hi = G.G[0][1];
+    const dev = avg[G.id] < lo ? lo - avg[G.id] : Math.max(0, avg[G.id] - hi);
+    return {G, s, dir, score:(s === 'r' ? 10 : s === 'y' ? 5 : 0) + dev};
+  }).filter(x => x.s !== 'g').sort((a,b) => b.score - a.score).forEach(x => {
+    const txt = x.G[x.dir]; if(txt && tips.length < 3) tips.push({G:x.G, s:x.s, txt});
+  });
+  checks.filter(c => !c.ok).forEach(c => { if(tips.length < 4) tips.push({G:null, s:'y', txt:c.t + ': ' + c.tip}); });
+
+  const strengths = n ? GROUPS.filter(G => status(G.id, avg[G.id]) === 'g') : [];
+  return {idx, n, sums, st, avg, green, total, share, stars, checks, tips, strengths};
+}
+function dayScore(p, i){
+  const d = p.days[i]; if(!dayPlanned(d)) return null;
+  const s = daySum(d); let g = 0; GROUPS.forEach(G => { if(status(G.id, s[G.id]) === 'g') g++; });
+  return g;
+}
+const fmt = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
+const gText = g => GROUPS.filter(G => g[G.id]).map(G => g[G.id] + ' ' + G.s).join(' · ') || 'keine Pyramiden-Portion';
+const ppHtml = g => '<div class="pp">' + (GROUPS.filter(G => g[G.id]).map(G =>
+  `<span style="background:${G.c}">${G.e} ${g[G.id]} ${esc(G.s)}</span>`).join('') || '<span style="background:#999">–</span>') + '</div>';
+
+/* =====================================================================
+   4. DARSTELLUNG
+   ===================================================================== */
+const TABS = [
+  {id:'plan',n:'📅 Wochenplan'},{id:'eval',n:'📊 Bewertung'},{id:'rez',n:'📖 Rezepte'},{id:'info',n:'ℹ️ So wird bewertet'}
+];
+const TIPS = {
+  plan:['Wähle oben den Tag und tippe bei einer Mahlzeit auf „＋ Hinzufügen“.',
+        '1 Portion = so viel, wie in deine Hand passt (Handmaß). Gemüse klein geschnitten: beide Hände.',
+        'Getränke zählst du extra mit dem Zähler 💧 (Wasser, ungesüßter Tee, Saftschorle).',
+        'Mit „Tag kopieren“ übernimmst du einen Tag und änderst nur, was anders ist.',
+        'Plan A und Plan B: Plane z. B. erst eine Woche, bewerte sie und verbessere sie dann in Plan B.'],
+  eval:['Grün = im Zielbereich, Gelb = knapp daneben, Rot = deutlich daneben.',
+        'Bewertet werden nur Tage, an denen etwas eingetragen ist.',
+        'Lies zuerst die Tipps unten – sie zeigen, wo du am meisten verbessern kannst.',
+        'Vergleiche Plan A und Plan B: Welche Änderung hat am meisten gebracht?'],
+  rez:['Tippe auf ein Rezept, um Zutaten und Zubereitung zu sehen.',
+       'Mit „In Wochenplan eintragen“ landet das Gericht direkt in deinem Plan.',
+       'Eigene Rezepte: Trage bei den Pyramiden-Portionen ein, was EINE Person davon isst.',
+       'Rezepte teilen: „Rezepte exportieren“ erzeugt eine Datei, die du im Kursraum hochladen kannst.']
+};
+
+function render(){
+  document.getElementById('tabs').innerHTML = TABS.map(t =>
+    `<button role="tab" aria-selected="${S.tab === t.id}" data-a="tab" data-v="${t.id}">${t.n}</button>`).join('');
+  const app = document.getElementById('app');
+  let h = storageOK ? '' : '<div class="banner">⚠️ Speichern ist in diesem Browser nicht möglich (z. B. privater Modus). Nutze „Exportieren“, um deine Arbeit zu sichern.</div>';
+  if(S.tab === 'plan') h += vPlan();
+  else if(S.tab === 'eval') h += vEval();
+  else if(S.tab === 'rez') h += vRez();
+  else h += vInfo();
+  app.innerHTML = h;
+  renderSheet();
+}
+function tipBlock(key){
+  const open = !!UI.tip[key];
+  return `<button class="ghost" data-a="tip" data-v="${key}" aria-expanded="${open}">💡 Tipp</button>` +
+    (open ? `<div class="tipbox" style="flex-basis:100%"><ul>${TIPS[key].map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '');
+}
+function planSwitch(){
+  return `<div class="seg" role="group" aria-label="Plan wählen">${S.plans.map((p,i) =>
+    `<button aria-pressed="${S.active === i}" data-a="plan" data-v="${i}">${esc(p.title || ('Plan ' + 'AB'[i]))}</button>`).join('')}</div>`;
+}
+
+/* ---- Wochenplan ---- */
+function vPlan(){
+  const p = plan(), d = p.days[S.day], s = daySum(d);
+  let h = `<div class="sec-head"><h2>Wochenplan</h2>${planSwitch()}<span class="spacer"></span>${tipBlock('plan')}</div>`;
+  h += `<div class="card"><div class="row">
+      <div style="flex:1;min-width:200px"><label for="ptitle" style="margin-top:0">Name des Plans</label>
+      <input type="text" id="ptitle" maxlength="40" data-in="title" value="${esc(p.title)}" placeholder="z. B. Meine Woche"></div>
+    </div>
+    <div class="days" role="group" aria-label="Tag wählen">${DAYS.map((n,i) => {
+      const sc = dayScore(p, i);
+      const cls = sc == null ? 'n' : sc >= 7 ? 'g' : sc >= 5 ? 'y' : 'r';
+      return `<button aria-pressed="${S.day === i}" data-a="day" data-v="${i}" aria-label="${n}">${DSH[i]}
+        <span class="mini"><span class="dot ${cls}"></span> ${sc == null ? '–' : sc + '/9'}</span></button>`;
+    }).join('')}</div>
+    <p class="small">Punkt am Tag: wie viele der 9 Lebensmittelgruppen im Zielbereich liegen.</p></div>`;
+
+  h += `<div class="plan-grid"><div class="card"><div class="row"><h2>${DAYS[S.day]}</h2><span class="spacer"></span>
+      <button data-a="copyday">Tag kopieren → ${S.day < 6 ? DAYS[S.day + 1] : DAYS[0]}</button>
+      <button data-a="clearday">Tag leeren</button></div>
+    <div class="meal"><h3>💧 Getränke <span class="small">(Gläser Wasser, ungesüßter Tee, Saftschorle)</span></h3>
+      <div class="drinks"><div class="step"><button aria-label="Ein Glas weniger" data-a="drink" data-v="-1">−</button>
+      <output>${d.drinks}</output><button aria-label="Ein Glas mehr" data-a="drink" data-v="1">＋</button></div>
+      <span class="glasses" aria-hidden="true">${'💧'.repeat(Math.min(d.drinks, 12))}</span>
+      <span class="small">Ziel: 6 Gläser</span></div></div>`;
+  MEALS.forEach(m => {
+    const arr = d.meals[m.id];
+    h += `<div class="meal"><h3>${m.e} ${m.n}</h3><div class="chips">` +
+      arr.map((it, j) => `<span class="chip" title="${esc(gText(it.g))}"><span class="em">${esc(it.e)}</span>${esc(it.n)}
+        <button class="x" aria-label="${esc(it.n)} entfernen" data-a="rm" data-m="${m.id}" data-j="${j}">✕</button></span>`).join('') +
+      `<button class="addbtn" data-a="open" data-m="${m.id}">＋ Hinzufügen</button></div></div>`;
+  });
+  h += `</div><div class="card"><h3>Tagesbilanz ${DAYS[S.day]}</h3><p class="small">Strich = Empfehlung pro Tag</p>${balance(s, false)}
+      <p class="small" style="margin-top:10px">Ausführliche Auswertung der ganzen Woche: Reiter „📊 Bewertung“.</p></div></div>`;
+
+  h += `<div class="card"><h3>Sichern, teilen, drucken</h3><div class="row" style="margin-top:8px">
+      <button data-a="print">🖨️ Drucken / PDF für Goodnotes</button>
+      <button data-a="exportPlan">⬇️ Plan exportieren</button>
+      <button data-a="importOpen">⬆️ Datei importieren</button>
+      <button data-a="copyAB">Plan ${'AB'[S.active]} → Plan ${'AB'[1 - S.active]} kopieren</button>
+      <button data-a="clearplan">Ganzen Plan leeren</button></div>
+      <p class="small">Alles wird nur auf diesem Gerät gespeichert. Nichts wird ins Internet übertragen.</p></div>`;
+  return h;
+}
+function balance(s, isAvg){
+  return GROUPS.map(G => {
+    const v = s[G.id], st = status(G.id, v);
+    const max = Math.max(G.t * 2, 4, v);
+    const w = Math.min(100, v / max * 100), mk = G.t / max * 100;
+    return `<div class="bal"><span aria-hidden="true">${G.e}</span><span class="nm">${esc(G.n)}</span>
+      <span class="val ${st}">${isAvg ? fmt(v) : v} <span class="small">/ ${esc(G.ziel)}</span></span>
+      <div class="bar" aria-hidden="true"><i style="width:${w}%;background:${G.c}"></i><b style="left:calc(${mk}% - 1px)"></b></div></div>`;
+  }).join('');
+}
+
+/* ---- Bewertung ---- */
+function vEval(){
+  const p = plan(), E = evaluate(p);
+  let h = `<div class="sec-head"><h2>Bewertung</h2>${planSwitch()}<span class="spacer"></span>${tipBlock('eval')}</div>`;
+  if(!E.n) return h + `<div class="card"><p>In „${esc(p.title)}“ ist noch nichts eingetragen.</p>
+      <button class="pri" data-a="tab" data-v="plan">Zum Wochenplan</button></div>`;
+  const other = evaluate(S.plans[1 - S.active]);
+  const starTxt = ['Da geht noch viel!','Guter Anfang!','Schon richtig gut!','Sehr ausgewogen!'][E.stars];
+  h += `<div class="eval-top">
+    <div class="card"><h3>Ausgewogenheit</h3><div class="stars" aria-label="${E.stars} von 3 Sternen">${'★'.repeat(E.stars)}<span style="color:#d5d0c4">${'★'.repeat(3 - E.stars)}</span></div>
+      <p><b>${starTxt}</b></p><p class="small">${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %) · ${E.n} von 7 Tagen geplant</p></div>
+    <div class="card"><h3>Vergleich der Pläne</h3>
+      ${S.plans.map((pp, i) => { const e = i === S.active ? E : other;
+        return `<p>${i === S.active ? '▶ ' : ''}<b>${esc(pp.title)}</b>: ${e.n ? '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars) + ' · ' + Math.round(e.share * 100) + ' %' : 'noch leer'}</p>`; }).join('')}
+      <p class="small">Tipp: Kopiere Plan A nach Plan B und verbessere ihn dort.</p></div>
+    <div class="card"><h3>Das klappt schon</h3>${E.strengths.length ? '<p>' + E.strengths.map(G => G.e + ' ' + esc(G.n)).join('<br>') + '</p>' : '<p class="small">Noch keine Gruppe im Mittel im Zielbereich.</p>'}</div>
+  </div>`;
+  h += `<div class="card"><h3>Deine wichtigsten Verbesserungen</h3>` +
+    (E.tips.length ? `<ol class="tips">${E.tips.map(t => `<li><span class="dot ${t.s}"></span> ${t.G ? '<b>' + esc(t.G.n) + ':</b> ' : ''}${esc(t.txt)}</li>`).join('')}</ol>` : '<p>Super – keine großen Baustellen!</p>') + `</div>`;
+  h += `<div class="plan-grid"><div class="card"><h3>Durchschnitt pro Tag</h3><p class="small">Strich = Empfehlung</p>${balance(E.avg, true)}</div>
+    <div class="card"><h3>Wochen-Checks</h3>${E.checks.map(c => `<div class="check"><span class="ic">${c.ok ? '✅' : '⚠️'}</span>
+      <span>${esc(c.t)}<br><span class="small">${esc(c.tip)}</span></span><span class="val ${c.ok ? 'g' : 'y'}">${esc(c.v)}</span></div>`).join('')}</div></div>`;
+  h += `<div class="card"><h3>Tag für Tag</h3><div style="overflow-x:auto"><table class="matrix"><thead><tr><th>Gruppe</th>${DSH.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>` +
+    GROUPS.map(G => `<tr><td>${G.e} ${esc(G.s)}</td>${p.days.map((d,i) => E.st[i] ? `<td title="${E.sums[i][G.id]} / ${esc(G.ziel)}"><span class="dot ${E.st[i][G.id]}"></span> ${E.sums[i][G.id]}</td>` : '<td><span class="dot n"></span></td>').join('')}</tr>`).join('') +
+    `</tbody></table></div><div class="legend" style="margin-top:8px"><span><span class="dot g"></span> im Ziel</span><span><span class="dot y"></span> knapp daneben</span><span><span class="dot r"></span> deutlich daneben</span><span><span class="dot n"></span> nicht geplant</span></div></div>`;
+  h += `<div class="row"><button class="pri" data-a="print">🖨️ Plan + Bewertung drucken / als PDF</button></div>`;
+  return h;
+}
+
+/* ---- Rezepte ---- */
+function vRez(){
+  if(UI.rEdit) return vRezForm();
+  if(UI.rView) return vRezDetail();
+  let h = `<div class="sec-head"><h2>Rezepte</h2><span class="spacer"></span>${tipBlock('rez')}</div>`;
+  const F2 = [['alle','Alle'],['fr','🌅 Frühstück'],['pa','🎒 Pause'],['mi','🍽️ Mittag'],['sn','🍏 Snack'],['ab','🌙 Abend'],['veg','🌱 vegetarisch'],['own','⭐ Eigene']];
+  h += `<div class="card"><div class="row"><div style="flex:1;min-width:200px"><input type="search" data-in="rsearch" placeholder="Rezept suchen …" value="${esc(UI.rSearch)}" aria-label="Rezept suchen"></div>
+      <button class="pri" data-a="rnew">＋ Eigenes Rezept</button></div>
+    <div class="filters">${F2.map(([k,n]) => `<button aria-pressed="${UI.rFilter === k}" data-a="rfilter" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="rgrid" id="rgrid">${recipeCards()}</div></div>`;
+  h += `<div class="card"><h3>Rezepte teilen</h3><div class="row" style="margin-top:8px">
+      <button data-a="exportRec" ${S.own.length ? '' : 'disabled'}>⬇️ Eigene Rezepte exportieren (${S.own.length})</button>
+      <button data-a="importOpen">⬆️ Rezepte importieren</button></div>
+      <p class="small">Die Datei kannst du im Kursraum hochladen. Andere importieren sie und haben dann deine Rezepte.</p></div>`;
+  return h;
+}
+function recipeCards(){
+  const q = UI.rSearch.trim().toLowerCase();
+  const list = allRecipes().filter(r => {
+    if(UI.rFilter === 'veg' && !r.veg) return false;
+    if(UI.rFilter === 'own' && !r.own) return false;
+    if(['fr','pa','mi','sn','ab'].includes(UI.rFilter) && !r.meal.includes(UI.rFilter)) return false;
+    if(q && !(r.n.toLowerCase().includes(q) || r.z.join(' ').toLowerCase().includes(q))) return false;
+    return true;
+  });
+  if(!list.length) return '<p class="small">Kein Rezept gefunden.</p>';
+  return list.map(r => `<button class="rcard" data-a="rview" data-v="${esc(r.id)}"><span class="big">${esc(r.e)}</span>
+    <b>${esc(r.n)}</b><span>${r.own ? '<span class="tag own">⭐ eigenes</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}</span>
+    <span class="small">${esc(gText(r.g))}</span></button>`).join('');
+}
+function findRecipe(id){ return allRecipes().find(r => r.id === id); }
+function vRezDetail(){
+  const r = findRecipe(UI.rView); if(!r){ UI.rView = null; return vRez(); }
+  let h = `<div class="sec-head"><button data-a="rback">← Alle Rezepte</button><span class="spacer"></span>
+    ${r.own ? `<button data-a="redit" data-v="${esc(r.id)}">✏️ Bearbeiten</button><button data-a="rdel" data-v="${esc(r.id)}">🗑 Löschen</button>` : ''}
+    <button data-a="rcopy" data-v="${esc(r.id)}">📋 Als Text kopieren</button></div>`;
+  h += `<div class="card"><div class="row"><span style="font-size:2.6rem">${esc(r.e)}</span><div><h2>${esc(r.n)}</h2>
+    <div>${r.own ? '<span class="tag own">⭐ eigenes Rezept</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}<span class="tag">👥 für ${r.p} ${r.p === 1 ? 'Person' : 'Personen'}</span>
+    ${r.meal.map(m => { const M = MEALS.find(x => x.id === m); return `<span class="tag">${M.e} ${M.n}</span>`; }).join('')}</div></div></div>
+    <div class="detail-grid" style="margin-top:14px"><div><h3>Zutaten</h3><ul class="zut">${r.z.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="small">keine Angaben</li>'}</ul></div>
+    <div><h3>Zubereitung</h3><ol class="steps">${r.s.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="small">keine Angaben</li>'}</ol></div></div>
+    <h3 style="margin-top:14px">Pyramiden-Portionen für 1 Person</h3>${ppHtml(r.g)}
+    ${recipeCheck(r)}</div>`;
+  h += `<div class="card"><h3>In Wochenplan eintragen</h3>${targetPicker('rplan', r.id)}</div>`;
+  return h;
+}
+function recipeCheck(r){
+  const pts = [];
+  if(r.g.gemuese) pts.push(['✅','enthält Gemüse']); else pts.push(['💡','Idee: Gemüse oder Salat dazu servieren']);
+  if(r.g.getreide) pts.push(r.k.includes('vk') ? ['✅','mit Vollkorn'] : ['💡','Idee: Vollkorn-Variante verwenden']);
+  if((r.g.fette || 0) > 1) pts.push(['💡','Recht viel Fett – geht es mit weniger?']);
+  if(r.g.extras) pts.push(['💡','Enthält Süßes – eher als Ausnahme einplanen']);
+  if(r.k.includes('fisch')) pts.push(['✅','Fisch-Mahlzeit für die Woche']);
+  if(r.k.includes('hue')) pts.push(['✅','mit Hülsenfrüchten']);
+  return `<p style="margin-top:10px">${pts.map(([a,b]) => `${a} ${esc(b)}`).join('<br>')}</p>`;
+}
+function targetPicker(action, id){
+  UI.pick = UI.pick || {day:S.day, meal:'mi', plan:S.active};
+  const t = UI.pick;
+  return `<div class="target-pick">
+    <div class="seg" role="group" aria-label="Plan">${S.plans.map((p,i) => `<button aria-pressed="${t.plan === i}" data-a="pickset" data-k="plan" data-v="${i}">${esc(p.title)}</button>`).join('')}</div>
+    <div class="days" style="margin:0">${DSH.map((d,i) => `<button aria-pressed="${t.day === i}" data-a="pickset" data-k="day" data-v="${i}">${d}</button>`).join('')}</div>
+    <div class="filters" style="margin:0">${MEALS.map(m => `<button aria-pressed="${t.meal === m.id}" data-a="pickset" data-k="meal" data-v="${m.id}">${m.e} ${m.n}</button>`).join('')}</div>
+    <div><button class="pri" data-a="${action}" data-v="${esc(id)}">Eintragen: ${DAYS[t.day]} · ${MEALS.find(m => m.id === t.meal).n}</button></div></div>`;
+}
+const EMOS = ['🍽️','🥗','🍲','🍝','🥪','🌯','🥣','🍳','🐟','🍗','🥔','🍚','🥞','🍓','🍏','🥤','🥕','🫘'];
+function vRezForm(){
+  const r = UI.rEdit;
+  let h = `<div class="sec-head"><button data-a="rcancel">← Abbrechen</button><h2>${r.id ? 'Rezept bearbeiten' : 'Eigenes Rezept'}</h2></div><div class="card">
+    <label for="fn">Name des Gerichts *</label><input type="text" id="fn" maxlength="60" data-in="f.n" value="${esc(r.n)}" placeholder="z. B. Gemüse-Omelett">
+    <label>Symbol</label><div class="emo-pick">${EMOS.map(e => `<button aria-pressed="${r.e === e}" data-a="femo" data-v="${e}" aria-label="Symbol ${e}">${e}</button>`).join('')}</div>
+    <label>Passt zu</label><div class="filters" style="margin:0">${MEALS.map(m => `<button aria-pressed="${r.meal.includes(m.id)}" data-a="fmeal" data-v="${m.id}">${m.e} ${m.n}</button>`).join('')}
+      <button aria-pressed="${r.veg}" data-a="fveg">🌱 vegetarisch</button></div>
+    <div class="row" style="align-items:flex-end"><div style="width:180px"><label for="fmin">Zeit (Minuten)</label><input type="number" id="fmin" min="0" max="600" inputmode="numeric" data-in="f.min" value="${r.min || ''}"></div>
+      <div style="width:180px"><label for="fp">für Personen</label><input type="number" id="fp" min="1" max="20" inputmode="numeric" data-in="f.p" value="${r.p}"></div></div>
+    <label for="fz">Zutaten (eine pro Zeile)</label><textarea id="fz" data-in="f.z" placeholder="200 g Vollkornnudeln&#10;1 Paprika">${esc(r.z.join('\n'))}</textarea>
+    <label for="fs">Zubereitung (ein Schritt pro Zeile)</label><textarea id="fs" data-in="f.s" placeholder="Nudeln kochen.&#10;Paprika schneiden.">${esc(r.s.join('\n'))}</textarea>
+    <label>Pyramiden-Portionen für 1 Person</label><p class="small">Schätze mit dem Handmaß: Wie viele Portionen jeder Gruppe isst EINE Person von diesem Gericht?</p>
+    <div class="gsteps">${GROUPS.filter(G => G.id !== 'getraenke').map(G => `<div class="gstep"><span>${G.e} ${esc(G.s)}</span><span class="step">
+      <button aria-label="${esc(G.n)} weniger" data-a="fg" data-k="${G.id}" data-v="-1">−</button><output>${r.g[G.id] || 0}</output>
+      <button aria-label="${esc(G.n)} mehr" data-a="fg" data-k="${G.id}" data-v="1">＋</button></span></div>`).join('')}</div>
+    <label>Besondere Zutaten</label><div class="filters" style="margin:0">${[['vk','🌾 Vollkorn'],['fisch','🐟 Fisch'],['fleisch','🥩 Fleisch/Wurst'],['ei','🥚 Ei'],['hue','🫘 Hülsenfrüchte']].map(([k,n]) =>
+      `<button aria-pressed="${r.k.includes(k)}" data-a="fk" data-v="${k}">${n}</button>`).join('')}</div>
+    <p id="ferr" class="small" style="color:var(--r)"></p>
+    <div class="row" style="margin-top:8px"><button class="pri" data-a="fsave">💾 Rezept speichern</button><button data-a="rcancel">Abbrechen</button></div>
+    <p class="small">Bitte keine Namen oder persönlichen Angaben ins Rezept schreiben.</p></div>`;
+  return h;
+}
+
+/* ---- Info ---- */
+function vInfo(){
+  const lv = [['extras'],['fette'],['milch','eiweiss','nuesse'],['getreide'],['gemuese','obst'],['getraenke']];
+  let pyr = lv.map(row => `<div class="lv">${row.map(id => Array.from({length:GMAP[id].t}, () =>
+    `<div class="bx" style="background:${GMAP[id].c}33" title="${esc(GMAP[id].n)}">${GMAP[id].e}</div>`).join('')).join('')}</div>`).join('');
+  return `<div class="sec-head"><h2>So wird bewertet</h2></div>
+  <div class="plan-grid"><div class="card"><h3>Die Ernährungspyramide</h3>
+    <p>Jedes Kästchen ist <b>eine Portion pro Tag</b>. Unten stehen die Lebensmittel, von denen man viel essen und trinken soll, oben die, von denen man wenig braucht.</p>
+    <div class="pyr">${pyr}</div><p class="small" style="text-align:center">Vereinfacht nach der Ernährungspyramide des Bundeszentrums für Ernährung (BZfE)</p></div>
+  <div class="card"><h3>Empfehlung pro Tag</h3>${GROUPS.map(G => `<div class="bal" style="grid-template-columns:28px 1fr auto"><span>${G.e}</span><span class="nm">${esc(G.n)}</span><span class="val">${esc(G.ziel)}</span></div>`).join('')}
+    <p class="small">Pro Woche zusätzlich: Fisch 1–2×, Hülsenfrüchte mindestens 1×, Fleisch und Wurst höchstens 3×. Getreide möglichst als Vollkorn.</p></div></div>
+  <div class="card"><h3>Das Handmaß: Wie groß ist eine Portion?</h3><div class="hand">
+    <div>🍎 <b>Obst</b><br>ein Stück, das in eine Hand passt – Beeren: so viele, wie in beide Hände passen</div>
+    <div>🥦 <b>Gemüse</b><br>klein geschnitten: so viel, wie in beide Hände passt</div>
+    <div>🍞 <b>Brot</b><br>eine Scheibe so groß wie deine Handfläche mit Fingern</div>
+    <div>🍝 <b>Nudeln, Reis, Kartoffeln</b><br>gekocht: so viel, wie in beide Hände passt</div>
+    <div>🐟 <b>Fleisch, Fisch</b><br>ein Stück so groß wie deine Handfläche</div>
+    <div>🫘 <b>Hülsenfrüchte</b><br>gekocht: so viel, wie in beide Hände passt</div>
+    <div>🥜 <b>Nüsse</b><br>eine kleine Handvoll</div>
+    <div>🫒 <b>Fette & Öle</b><br>1 Esslöffel</div>
+    <div>💧 <b>Getränke</b><br>1 Glas</div></div>
+    <p>Deine Hand wächst mit dir – deshalb passt das Handmaß für Kinder und Erwachsene.</p></div>
+  <div class="card"><h3>Grenzen des Modells</h3><ul>
+    <li>Die Richtwerte sind Durchschnittswerte. Wer viel Sport macht oder gerade wächst, braucht mehr.</li>
+    <li>Die Zuordnung der Lebensmittel ist vereinfacht. Eine Pizza ist z. B. nicht immer gleich groß und gleich belegt.</li>
+    <li>Die App zählt Portionen, keine Kalorien, Vitamine oder Mineralstoffe.</li>
+    <li>Wie ein Essen zubereitet wird (frittiert oder gedünstet), wird nur grob berücksichtigt.</li>
+    <li>Allergien, Unverträglichkeiten und religiöse oder kulturelle Essgewohnheiten kann die App nicht berücksichtigen.</li>
+    <li>Ein einzelner Tag mit Kuchen ist kein Problem – entscheidend ist, was man meistens isst.</li></ul></div>
+  <div class="card"><h3>Datenschutz</h3><p>Alle Eingaben bleiben auf diesem Gerät im Browser. Es gibt kein Konto und keine Datenübertragung. Du musst nicht deine eigene Ernährung eintragen – du kannst auch für eine ausgedachte Person planen.</p>
+    <h3 style="margin-top:12px">Quellen</h3><p class="small">Bundeszentrum für Ernährung (BZfE): Die Ernährungspyramide · Verbraucherzentrale: „Ernährungspyramide: Ausgewogene Ernährung leicht gemacht“ (Stand 11/2024) · Deutsche Gesellschaft für Ernährung (DGE): Lebensmittelbezogene Ernährungsempfehlungen (2024)</p></div>`;
+}
+
+/* ---- Auswahl-Fenster ---- */
+function renderSheet(){
+  const ov = document.getElementById('overlay');
+  if(!UI.sheet){ ov.classList.add('hidden'); ov.innerHTML = ''; return; }
+  const oldBody = ov.querySelector('.sheet-body');
+  const keepScroll = oldBody && UI.sheet.lastCat === UI.cat ? oldBody.scrollTop : 0;
+  UI.sheet.lastCat = UI.cat;
+  const {meal} = UI.sheet; const M = MEALS.find(m => m.id === meal);
+  const arr = plan().days[S.day].meals[meal];
+  const cats = CATS.map(c => ({id:c.id, n:c.n, e:c.e})).concat([{id:'rez',n:'Rezepte',e:'📖'},{id:'eigen',n:'Eigenes',e:'✏️'}]);
+  let body = '';
+  if(UI.cat === 'rez'){
+    body = `<div class="tiles">${allRecipes().map(r => `<button class="tile" data-a="addrec" data-v="${esc(r.id)}"><span class="em">${esc(r.e)}</span><span class="nm">${esc(r.n)}</span><span class="gp">${esc(gText(r.g))}</span></button>`).join('')}</div>`;
+  }else if(UI.cat === 'eigen'){
+    const c = UI.custom || (UI.custom = {n:'', grp:'gemuese'});
+    body = `<p>Fehlt ein Lebensmittel? Trage es selbst ein und wähle seine Gruppe.</p>
+      <label for="cn">Name</label><input type="text" id="cn" maxlength="40" data-in="cname" value="${esc(c.n)}" placeholder="z. B. Radieschen">
+      <label>Gruppe</label><div class="filters" style="margin:0">${GROUPS.filter(G => G.id !== 'getraenke').map(G => `<button aria-pressed="${c.grp === G.id}" data-a="cgrp" data-v="${G.id}">${G.e} ${esc(G.s)}</button>`).join('')}</div>
+      <div style="margin-top:12px"><button class="pri" data-a="addcustom">＋ Hinzufügen</button></div><p id="cerr" class="small" style="color:var(--r)"></p>`;
+  }else{
+    const cat = CATS.find(c => c.id === UI.cat);
+    body = `<div class="tiles">${cat.items.map((it,i) => `<button class="tile" data-a="addfood" data-c="${cat.id}" data-i="${i}"><span class="em">${esc(it.e)}</span><span class="nm">${esc(it.n)}</span><span class="gp">${esc(gText(it.g))}</span></button>`).join('')}</div>`;
+  }
+  ov.innerHTML = `<div class="sheet"><div class="sheet-head"><div class="row"><h3>${M.e} ${DAYS[S.day]} · ${M.n}</h3><span class="spacer"></span><button class="pri" data-a="close">Fertig</button></div>
+    <div class="cur" aria-live="polite">${arr.length ? arr.map((it,j) => `<span class="chip"><span class="em">${esc(it.e)}</span>${esc(it.n)}<button class="x" aria-label="${esc(it.n)} entfernen" data-a="rm" data-m="${meal}" data-j="${j}">✕</button></span>`).join('') : '<span class="small">Noch nichts ausgewählt – tippe unten auf Lebensmittel.</span>'}</div>
+    <div class="cats" role="group" aria-label="Kategorie">${cats.map(c => `<button aria-pressed="${UI.cat === c.id}" data-a="cat" data-v="${c.id}">${c.e} ${esc(c.n)}</button>`).join('')}</div></div>
+    <div class="sheet-body">${body}</div></div>`;
+  ov.classList.remove('hidden');
+  ov.querySelector('.sheet-body').scrollTop = keepScroll;
+}
+
+/* ---- Druckansicht ---- */
+function buildPrint(){
+  const p = plan(), E = evaluate(p);
+  let h = `<h1>Ernährungsplan: ${esc(p.title)}</h1><p>Name: ________________________ Klasse: _______ Datum: ____________</p>
+    <table><thead><tr><th style="width:12%">Mahlzeit</th>${DAYS.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>
+    <tr><td><b>💧 Getränke</b></td>${p.days.map(d => `<td>${d.drinks} Gläser</td>`).join('')}</tr>` +
+    MEALS.map(m => `<tr><td><b>${m.e} ${m.n}</b></td>${p.days.map(d => `<td>${d.meals[m.id].map(it => esc(it.e + ' ' + it.n)).join('<br>')}</td>`).join('')}</tr>`).join('') +
+    `<tr><td><b>Gruppen im Ziel</b></td>${p.days.map((d,i) => { const s = dayScore(p,i); return `<td>${s == null ? '–' : s + ' / 9'}</td>`; }).join('')}</tr></tbody></table>`;
+  h += `<div class="pg"><h1>Bewertung</h1>`;
+  if(!E.n){ h += '<p>Noch nichts eingetragen.</p></div>'; return h; }
+  h += `<p><b>Ausgewogenheit:</b> ${'★'.repeat(E.stars)}${'☆'.repeat(3 - E.stars)} – ${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %), ${E.n} Tage geplant.</p>
+    <table style="width:auto;min-width:60%"><thead><tr><th>Gruppe</th><th>Ø pro Tag</th><th>Empfehlung</th><th>Bewertung</th></tr></thead><tbody>` +
+    GROUPS.map(G => { const st = status(G.id, E.avg[G.id]); return `<tr><td>${G.e} ${esc(G.n)}</td><td>${fmt(E.avg[G.id])}</td><td>${esc(G.ziel)}</td><td><span class="dot ${st}"></span> ${{g:'im Ziel',y:'knapp daneben',r:'deutlich daneben'}[st]}</td></tr>`; }).join('') +
+    `</tbody></table><p><b>Wochen-Checks:</b><br>${E.checks.map(c => `${c.ok ? '✅' : '⚠️'} ${esc(c.t)} (${esc(String(c.v))})`).join('<br>')}</p>
+    <p><b>Verbesserungstipps:</b><br>${E.tips.map((t,i) => `${i + 1}. ${t.G ? esc(t.G.n) + ': ' : ''}${esc(t.txt)}`).join('<br>') || '–'}</p>
+    <p><b>Das möchte ich ändern – und warum:</b></p><div class="lines"><div></div><div></div><div></div></div></div>`;
+  return h;
+}
+
+/* =====================================================================
+   5. AKTIONEN
+   ===================================================================== */
+let toastT;
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+let pend = null;
+function confirmTap(key, btn, label){
+  if(pend && pend.key === key && Date.now() - pend.t < 4000){ pend = null; return true; }
+  pend = {key, t:Date.now()};
+  const old = btn.innerHTML; btn.innerHTML = label || 'Sicher? Nochmal tippen'; btn.classList.add('warn');
+  setTimeout(() => { if(btn.isConnected){ btn.innerHTML = old; btn.classList.remove('warn'); } if(pend && pend.key === key) pend = null; }, 4000);
+  return false;
+}
+function addEntry(planIdx, day, meal, src){
+  const arr = S.plans[planIdx].days[day].meals[meal];
+  if(arr.length >= 20){ toast('Maximal 20 Einträge pro Mahlzeit'); return false; }
+  arr.push({n:src.n, e:src.e, g:Object.assign({}, src.g), k:(src.k || []).slice()}); save(); return true;
+}
+function download(name, obj){
+  try{
+    const blob = new Blob([JSON.stringify(obj, null, 1)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    toast('Datei wird gespeichert: ' + name);
+  }catch(e){ toast('Export nicht möglich'); }
+}
+function copyText(t){
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(e){} ta.remove();
+    toast(ok ? 'Kopiert – jetzt z. B. im Etherpad einfügen' : 'Kopieren nicht möglich'); };
+  try{ navigator.clipboard.writeText(t).then(() => toast('Kopiert – jetzt z. B. im Etherpad einfügen'), fallback); }catch(e){ fallback(); }
+}
+const fileInput = document.createElement('input');
+fileInput.type = 'file'; fileInput.accept = '.json,application/json'; fileInput.style.display = 'none';
+document.body.appendChild(fileInput);
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files && fileInput.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try{
+      const d = JSON.parse(rd.result);
+      if(d && d.typ === 'ernaehrungsplan' && d.plan){
+        S.plans[S.active] = sanitizePlan(d.plan); save(); toast('Plan importiert in ' + S.plans[S.active].title);
+      }else if(d && d.typ === 'rezepte' && Array.isArray(d.rezepte)){
+        let c = 0;
+        d.rezepte.map(sanitizeRecipe).filter(Boolean).forEach(r => {
+          if(S.own.some(o => o.n === r.n && o.z.join() === r.z.join())) return;
+          if(allRecipes().some(o => o.id === r.id)) r.id = 'u' + uid();
+          S.own.push(r); c++;
+        });
+        save(); toast(c ? c + (c === 1 ? ' Rezept' : ' Rezepte') + ' importiert' : 'Keine neuen Rezepte – alle schon vorhanden');
+      }else toast('Diese Datei passt nicht zum Ernährungsplaner');
+    }catch(e){ toast('Datei konnte nicht gelesen werden'); }
+    fileInput.value = ''; render();
+  };
+  rd.readAsText(f);
+});
+
+const ACT = {
+  tab:(d) => { S.tab = d.v; UI.sheet = null; window.scrollTo(0,0); },
+  tip:(d) => { UI.tip[d.v] = !UI.tip[d.v]; },
+  plan:(d) => { S.active = +d.v; save(); },
+  day:(d) => { S.day = +d.v; },
+  drink:(d) => { const day = plan().days[S.day]; day.drinks = clampInt(day.drinks + (+d.v), 0, 15); save(); },
+  open:(d) => { UI.sheet = {meal:d.m}; if(UI.cat === 'eigen') UI.custom = null; },
+  close:() => { UI.sheet = null; },
+  cat:(d) => { UI.cat = d.v; },
+  rm:(d) => { const arr = plan().days[S.day].meals[d.m]; const it = arr.splice(+d.j, 1)[0]; save(); if(it) toast(it.n + ' entfernt'); },
+  addfood:(d) => { const it = CATS.find(c => c.id === d.c).items[+d.i]; if(addEntry(S.active, S.day, UI.sheet.meal, it)) toast('＋ ' + it.n); },
+  addrec:(d) => { const r = findRecipe(d.v); if(r && addEntry(S.active, S.day, UI.sheet.meal, r)) toast('＋ ' + r.n); },
+  cgrp:(d) => { UI.custom.grp = d.v; },
+  addcustom:() => {
+    const c = UI.custom; const n = (c.n || '').trim();
+    if(!n){ const e = document.getElementById('cerr'); if(e) e.textContent = 'Bitte einen Namen eingeben.'; return 'keep'; }
+    if(addEntry(S.active, S.day, UI.sheet.meal, {n, e:GMAP[c.grp].e, g:{[c.grp]:1}, k:[]})) toast('＋ ' + n);
+    UI.custom = {n:'', grp:c.grp};
+  },
+  copyday:() => { const to = (S.day + 1) % 7; plan().days[to] = JSON.parse(JSON.stringify(plan().days[S.day])); save(); toast(DAYS[S.day] + ' → ' + DAYS[to] + ' kopiert'); S.day = to; },
+  clearday:(d, b) => { if(!confirmTap('clearday', b)) return 'keep'; plan().days[S.day] = newDay(); save(); toast('Tag geleert'); },
+  clearplan:(d, b) => { if(!confirmTap('clearplan', b)) return 'keep'; const t = plan().title; S.plans[S.active] = newPlan(t); save(); toast('Plan geleert'); },
+  copyAB:(d, b) => { if(!confirmTap('copyAB', b, 'Plan ' + 'AB'[1 - S.active] + ' wird überschrieben – nochmal tippen')) return 'keep';
+    const src = JSON.parse(JSON.stringify(plan())); const tgt = 1 - S.active; src.title = S.plans[tgt].title; S.plans[tgt] = src; S.active = tgt; save(); toast('Kopiert – du bearbeitest jetzt ' + src.title); },
+  print:() => { document.getElementById('print').innerHTML = buildPrint(); setTimeout(() => window.print(), 50); return 'keep'; },
+  exportPlan:() => { download('ernaehrungsplan_' + safeName(plan().title) + '.json', {typ:'ernaehrungsplan', version:1, plan:plan()}); return 'keep'; },
+  exportRec:() => { download('rezepte_' + new Date().toISOString().slice(0,10) + '.json', {typ:'rezepte', version:1, rezepte:S.own}); return 'keep'; },
+  importOpen:() => { fileInput.click(); return 'keep'; },
+  rfilter:(d) => { UI.rFilter = d.v; },
+  rview:(d) => { UI.rView = d.v; UI.pick = {day:S.day, meal:'mi', plan:S.active}; window.scrollTo(0,0); },
+  rback:() => { UI.rView = null; },
+  pickset:(d) => { UI.pick[d.k] = d.k === 'meal' ? d.v : +d.v; },
+  rplan:(d) => { const r = findRecipe(d.v); const t = UI.pick; if(r && addEntry(t.plan, t.day, t.meal, r)) toast(r.n + ' → ' + DAYS[t.day] + ', ' + MEALS.find(m => m.id === t.meal).n); },
+  rcopy:(d) => { const r = findRecipe(d.v); if(!r) return 'keep';
+    copyText(`${r.e} ${r.n} (für ${r.p} ${r.p === 1 ? 'Person' : 'Personen'}${r.min ? ', ' + r.min + ' min' : ''})\n\nZutaten:\n${r.z.map(x => '- ' + x).join('\n')}\n\nZubereitung:\n${r.s.map((x,i) => (i + 1) + '. ' + x).join('\n')}\n\nPyramiden-Portionen pro Person: ${gText(r.g)}`); return 'keep'; },
+  rnew:() => { UI.rEdit = {id:null, n:'', e:'🍽️', meal:[], veg:false, min:0, p:1, z:[], s:[], g:{}, k:[]}; window.scrollTo(0,0); },
+  redit:(d) => { const r = S.own.find(o => o.id === d.v); if(r) UI.rEdit = JSON.parse(JSON.stringify(r)); },
+  rdel:(d, b) => { if(!confirmTap('rdel' + d.v, b)) return 'keep'; S.own = S.own.filter(o => o.id !== d.v); UI.rView = null; save(); toast('Rezept gelöscht'); },
+  rcancel:() => { UI.rEdit = null; },
+  femo:(d) => { UI.rEdit.e = d.v; },
+  fmeal:(d) => { const m = UI.rEdit.meal; const i = m.indexOf(d.v); i >= 0 ? m.splice(i,1) : m.push(d.v); },
+  fveg:() => { UI.rEdit.veg = !UI.rEdit.veg; },
+  fk:(d) => { const k = UI.rEdit.k; const i = k.indexOf(d.v); i >= 0 ? k.splice(i,1) : k.push(d.v); },
+  fg:(d) => { const g = UI.rEdit.g; g[d.k] = clampInt((g[d.k] || 0) + (+d.v), 0, 9); if(!g[d.k]) delete g[d.k]; },
+  fsave:() => {
+    const r = UI.rEdit; const err = document.getElementById('ferr');
+    if(!r.n.trim()){ err.textContent = 'Bitte gib dem Rezept einen Namen.'; return 'keep'; }
+    if(!Object.keys(r.g).length){ err.textContent = 'Bitte trage mindestens eine Pyramiden-Portion ein.'; return 'keep'; }
+    const clean = sanitizeRecipe(Object.assign({}, r, {id:r.id || ('u' + uid())}));
+    const i = S.own.findIndex(o => o.id === clean.id);
+    if(i >= 0) S.own[i] = clean; else S.own.push(clean);
+    save(); UI.rEdit = null; UI.rView = clean.id; toast('Rezept gespeichert');
+  }
+};
+const safeName = s => (s || 'plan').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '_').slice(0,30);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
+  const f = ACT[b.dataset.a]; if(!f) return;
+  const res = f(b.dataset, b, e);
+  if(res !== 'keep') render();
+});
+document.getElementById('overlay').addEventListener('click', e => { if(e.target.id === 'overlay'){ UI.sheet = null; render(); } });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && UI.sheet){ UI.sheet = null; render(); } });
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.in; if(!k) return;
+  const v = e.target.value;
+  if(k === 'title'){ plan().title = v.slice(0,40); save(); document.querySelectorAll('.seg button[data-a=plan]')[S.active].textContent = v || 'Plan'; }
+  else if(k === 'rsearch'){ UI.rSearch = v; const g = document.getElementById('rgrid'); if(g) g.innerHTML = recipeCards(); }
+  else if(k === 'cname'){ UI.custom.n = v; }
+  else if(k.startsWith('f.')){
+    const f = k.slice(2);
+    if(f === 'z' || f === 's') UI.rEdit[f] = v.split('\n');
+    else if(f === 'min') UI.rEdit.min = clampInt(v, 0, 600);
+    else if(f === 'p') UI.rEdit.p = clampInt(v, 1, 20);
+    else UI.rEdit[f] = v;
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.dataset && e.target.dataset.in === 'cname'){ e.preventDefault(); if(ACT.addcustom() !== 'keep') render(); }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
