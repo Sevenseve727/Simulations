@@ -237,17 +237,27 @@ const DSH = ['Mo','Di','Mi','Do','Fr','Sa','So'];
 
 /* Lebensmittel: [Name, Emoji, Portionen, Merkmale]
    Merkmale: vk = Vollkorn, fisch, fleisch, ei, hue = Hülsenfrüchte */
-const F = (n, e, g, k) => ({n, e, g, k: k || []});
+const F = (n, e, g, k, kc) => (kc != null ? {n, e, g, k: k || [], kc} : {n, e, g, k: k || []});
 const CATS = [
   {id:'gemuese',n:'Gemüse',e:'🥦',items:[
     F('Möhre','🥕',{gemuese:1}),F('Paprika','🫑',{gemuese:1}),F('Gurke','🥒',{gemuese:1}),F('Tomate','🍅',{gemuese:1}),
     F('Brokkoli','🥦',{gemuese:1}),F('Salat','🥬',{gemuese:1}),F('Mais','🌽',{gemuese:1}),F('Zucchini','🥒',{gemuese:1}),
     F('Erbsen','🌱',{gemuese:1}),F('Blumenkohl','🥦',{gemuese:1}),F('Spinat','🥬',{gemuese:1}),
-    F('Rohkost-Sticks','🥕',{gemuese:1}),F('Gemüsesuppe','🍲',{gemuese:1})]},
+    F('Rohkost-Sticks','🥕',{gemuese:1}),F('Gemüsesuppe','🍲',{gemuese:1},[],100),
+    F('Radieschen','🌱',{gemuese:1},[],20),F('Kohlrabi','🥬',{gemuese:1},[],40),F('Rotkohl','🥬',{gemuese:1},[],60),
+    F('Grüne Bohnen','🌱',{gemuese:1},[],50),F('Champignons','🍄',{gemuese:1},[],30),F('Aubergine','🍆',{gemuese:1},[],40),
+    F('Kürbis','🎃',{gemuese:1},[],50),F('Rosenkohl','🥬',{gemuese:1},[],60),F('Rote Bete','🌱',{gemuese:1},[],60),
+    F('Avocado (½)','🥑',{gemuese:1},[],160),F('Gurkensalat','🥒',{gemuese:1},[],50),F('Tomatensalat','🍅',{gemuese:1},[],60),
+    F('Krautsalat','🥗',{gemuese:1},[],80),F('Ofengemüse','🥘',{gemuese:1},[],90),F('Gemüsepfanne','🥘',{gemuese:1},[],90),
+    F('Gemüse-Smoothie (1 Glas)','🥤',{gemuese:1},[],80)]},
   {id:'obst',n:'Obst',e:'🍎',items:[
     F('Apfel','🍎',{obst:1}),F('Banane','🍌',{obst:1}),F('Birne','🍐',{obst:1}),F('Erdbeeren','🍓',{obst:1}),
     F('Weintrauben','🍇',{obst:1}),F('Orange','🍊',{obst:1}),F('Mandarinen','🍊',{obst:1}),F('Kiwi','🥝',{obst:1}),
-    F('Heidelbeeren','🫐',{obst:1}),F('Obstsalat','🥣',{obst:1}),F('Trockenobst (kleine Handvoll)','🍑',{obst:1})]},
+    F('Heidelbeeren','🫐',{obst:1}),F('Obstsalat','🥣',{obst:1}),F('Trockenobst (kleine Handvoll)','🍑',{obst:1}),
+    F('Ananas','🍍',{obst:1},[],70),F('Mango','🥭',{obst:1},[],90),F('Wassermelone','🍉',{obst:1},[],60),
+    F('Pfirsich / Nektarine','🍑',{obst:1},[],60),F('Kirschen','🍒',{obst:1},[],80),F('Pflaumen','🍑',{obst:1},[],60),
+    F('Himbeeren','🍓',{obst:1},[],50),F('Apfelmus (ungesüßt)','🍎',{obst:1},[],80),F('Grapefruit','🍊',{obst:1},[],60),
+    F('Frucht-Smoothie (1 Glas)','🥤',{obst:1},[],120)]},
   {id:'getreide',n:'Getreide & Kartoffeln',e:'🍞',items:[
     F('Vollkornbrot (1 Scheibe)','🍞',{getreide:1},['vk']),F('Vollkornbrötchen','🥯',{getreide:1},['vk']),
     F('Brötchen (hell)','🥖',{getreide:1}),F('Toast (hell, 2 Scheiben)','🍞',{getreide:1}),
@@ -259,7 +269,13 @@ const CATS = [
   {id:'milch',n:'Milch',e:'🥛',items:[
     F('Milch (1 Glas)','🥛',{milch:1}),F('Naturjoghurt','🥛',{milch:1}),F('Quark','🥛',{milch:1}),
     F('Käse (1–2 Scheiben)','🧀',{milch:1}),F('Frischkäse','🧀',{milch:1}),F('Mozzarella','🧀',{milch:1}),
-    F('Fruchtjoghurt','🍓',{milch:1,extras:1}),F('Kakao (1 Glas)','🥛',{milch:1,extras:1}),F('Pudding','🍮',{milch:1,extras:1})]},
+    F('Fruchtjoghurt','🍓',{milch:1,extras:1}),F('Kakao (1 Glas)','🥛',{milch:1,extras:1}),F('Pudding','🍮',{milch:1,extras:1}),
+    F('Skyr','🥛',{milch:1},[],100),F('Griechischer Joghurt','🥛',{milch:1},[],150),F('Magerquark','🥛',{milch:1},[],100),
+    F('Quark mit Früchten (selbst gemacht)','🍓',{milch:1,obst:1},[],180),F('Joghurt mit Haferflocken','🥣',{milch:1,getreide:1},['vk'],250),
+    F('Kefir (1 Glas)','🥛',{milch:1},[],120),F('Buttermilch (1 Glas)','🥛',{milch:1},[],80),F('Ayran (1 Glas)','🥛',{milch:1},[],60),
+    F('Hüttenkäse','🧀',{milch:1},[],100),F('Feta','🧀',{milch:1},[],130),F('Sojadrink mit Calcium (1 Glas)','🥛',{milch:1},[],80),
+    F('Trinkjoghurt (gesüßt)','🥤',{milch:1,extras:1},[],150),F('Quarkspeise (gesüßt)','🍮',{milch:1,extras:1},[],200),
+    F('Milchshake','🥤',{milch:1,extras:1},[],250),F('Skyr mit Geschmack (gesüßt)','🍓',{milch:1,extras:1},[],140)]},
   {id:'eiweiss',n:'Fleisch · Fisch · Ei · Hülsenfrüchte',e:'🐟',items:[
     F('Hähnchen','🍗',{eiweiss:1},['fleisch']),F('Rind / Schwein','🥩',{eiweiss:1},['fleisch']),
     F('Wurst / Aufschnitt','🥓',{eiweiss:1},['fleisch']),F('Bratwurst','🌭',{eiweiss:1,fette:1},['fleisch']),
@@ -276,7 +292,20 @@ const CATS = [
     F('Schokolade','🍫',{extras:1}),F('Gummibärchen','🍬',{extras:1}),F('Kekse','🍪',{extras:1}),
     F('Kuchen','🍰',{extras:1}),F('Eis','🍦',{extras:1}),F('Chips','🥔',{extras:1}),F('Salzstangen','🥨',{extras:1}),
     F('Nuss-Nougat-Creme','🍫',{extras:1}),F('Limo / Cola (1 Glas)','🥤',{extras:1}),
-    F('Eistee (1 Glas)','🥤',{extras:1}),F('Saft pur (1 Glas)','🧃',{extras:1})]},
+    F('Eistee (1 Glas)','🥤',{extras:1}),F('Saft pur (1 Glas)','🧃',{extras:1}),
+    F('Honig (1–2 TL)','🍯',{extras:1},[],50),F('Marmelade (1–2 TL)','🍓',{extras:1},[],50),F('Zucker (2 TL)','🍬',{extras:1},[],35),
+    F('Müsliriegel','🍫',{extras:1},[],120),F('Waffel','🧇',{extras:1},[],250),F('Muffin','🧁',{extras:1},[],350),
+    F('Donut','🍩',{extras:1},[],300),F('Popcorn (süß)','🍿',{extras:1},[],150),F('Energy-Drink (1 Dose)','🥤',{extras:1},[],110)]},
+  {id:'brot',n:'Brote & Brötchen',e:'🥪',items:[
+    F('Käsebrot (Vollkorn)','🥪',{getreide:1,milch:1,fette:1},['vk'],260),F('Käsebrötchen','🥪',{getreide:1,milch:1,fette:1},[],300),
+    F('Salamibrötchen','🥪',{getreide:1,eiweiss:1,fette:1},['fleisch'],330),F('Schinkenbrot','🥪',{getreide:1,eiweiss:1,fette:1},['fleisch'],250),
+    F('Brot mit Frischkäse und Gurke','🥒',{getreide:1,milch:1},['vk'],200),F('Brot mit Hummus und Tomate','🫘',{getreide:1,eiweiss:1},['vk','hue'],230),
+    F('Brot mit Ei','🥚',{getreide:1,eiweiss:1,fette:1},['vk','ei'],250),F('Brot mit Thunfisch','🐟',{getreide:1,eiweiss:1},['vk','fisch'],230),
+    F('Brot mit Honig','🍯',{getreide:1,fette:1,extras:1},[],230),F('Brot mit Marmelade','🍓',{getreide:1,fette:1,extras:1},[],230),
+    F('Brot mit Nuss-Nougat-Creme','🍫',{getreide:1,extras:1},[],230),F('Brötchen mit Erdnussbutter','🥜',{getreide:1,nuesse:1},[],280),
+    F('Butterbrezel','🥨',{getreide:1,fette:1},[],300),F('Toast mit Käse und Schinken','🍞',{getreide:1,milch:1,eiweiss:1,fette:1},['fleisch'],400),
+    F('Wrap mit Hähnchen und Salat','🌯',{getreide:1,eiweiss:1,gemuese:1,fette:1},['fleisch'],480),
+    F('Bagel mit Frischkäse','🥯',{getreide:1,milch:1},[],320)]},
   {id:'fertig',n:'Gerichte & Fast Food',e:'🍕',items:[
     F('Pizza','🍕',{getreide:2,milch:1,fette:1}),F('Burger','🍔',{getreide:1,eiweiss:1,fette:1},['fleisch']),
     F('Döner','🥙',{getreide:2,eiweiss:1,gemuese:1,fette:1},['fleisch']),
@@ -288,7 +317,30 @@ const CATS = [
     F('Fischstäbchen mit Kartoffelbrei','🐟',{getreide:1,eiweiss:1,milch:1,fette:1},['fisch']),
     F('Sushi','🍣',{getreide:1,eiweiss:1},['fisch']),
     F('Pfannkuchen','🥞',{getreide:1,milch:1,fette:1}),
-    F('Milchreis mit Zimt & Zucker','🍚',{getreide:1,milch:1,extras:1})]}
+    F('Milchreis mit Zimt & Zucker','🍚',{getreide:1,milch:1,extras:1}),
+    F('Spaghetti Bolognese','🍝',{getreide:2,eiweiss:1,gemuese:1,fette:1},['fleisch'],700),
+    F('Chicken Nuggets mit Pommes','🍗',{getreide:1,eiweiss:1,fette:2},['fleisch'],750),
+    F('Hot Dog','🌭',{getreide:1,eiweiss:1,fette:1},['fleisch'],400),
+    F('Toast Hawaii','🍍',{getreide:1,eiweiss:1,milch:1,obst:1},['fleisch'],350),
+    F('Kartoffelsuppe mit Würstchen','🍲',{getreide:1,gemuese:1,eiweiss:1,fette:1},['fleisch'],450),
+    F('Chili con Carne mit Reis','🌶️',{getreide:2,eiweiss:1,gemuese:1,fette:1},['fleisch','hue'],650),
+    F('Hähnchen-Curry mit Reis','🍛',{getreide:2,eiweiss:1,gemuese:1,fette:1},['fleisch'],650),
+    F('Frikadelle mit Kartoffeln und Gemüse','🥔',{getreide:1,eiweiss:1,gemuese:1,fette:1},['fleisch'],600),
+    F('Fischfilet mit Kartoffeln und Gemüse','🐟',{getreide:1,eiweiss:1,gemuese:1,fette:1},['fisch'],500),
+    F('Bratkartoffeln mit Spiegelei','🍳',{getreide:2,eiweiss:1,fette:2},['ei'],600),
+    F('Spinat mit Kartoffeln und Ei','🥬',{getreide:1,gemuese:1,eiweiss:1},['ei'],400),
+    F('Pellkartoffeln mit Kräuterquark','🥔',{getreide:2,milch:1},[],400),
+    F('Käsespätzle','🧀',{getreide:2,milch:2,fette:1},[],800),
+    F('Nudelauflauf / Mac and Cheese','🧀',{getreide:2,milch:1,fette:1},[],650),
+    F('Tortellini mit Sahnesoße','🍝',{getreide:2,milch:1,fette:2},[],750),
+    F('Gnocchi mit Tomatensoße','🍝',{getreide:2,gemuese:1,fette:1},[],500),
+    F('Gemüse-Lasagne','🍲',{getreide:1,gemuese:2,milch:1,fette:1},[],550),
+    F('Tacos mit Hackfleisch','🌮',{getreide:1,eiweiss:1,gemuese:1,milch:1,fette:1},['fleisch'],600),
+    F('Gebratener Reis mit Gemüse und Ei','🍚',{getreide:2,gemuese:1,eiweiss:1,fette:1},['ei'],550),
+    F('Linseneintopf','🍲',{eiweiss:1,gemuese:1,getreide:1,fette:1},['hue'],450),
+    F('Instant-Nudeln','🍜',{getreide:1,fette:1,extras:1},[],400),
+    F('Grießbrei mit Früchten','🥣',{getreide:1,milch:1,obst:1},[],350),
+    F('Kaiserschmarrn mit Apfelmus','🥞',{getreide:1,milch:1,obst:1,fette:1,extras:1},[],650)]}
 ];
 
 /* Geschätzte Energie je Portion (kcal) – NUR intern für die Ampel „Menge insgesamt“.
@@ -380,8 +432,68 @@ const RECIPES = [
   {id:'r14',n:'Joghurt mit Obst & Nüssen',e:'🍓',meal:['sn','fr'],veg:true,min:5,p:1,
    z:['150 g Naturjoghurt','1 Handvoll Obst (z. B. Apfel, Beeren)','1 EL Nüsse oder Kerne','evtl. 1 TL Honig'],
    s:['Obst klein schneiden.','Mit Joghurt in eine Schale geben, Nüsse darüber streuen.'],
-   g:{milch:1,obst:1,nuesse:1}}
+   g:{milch:1,obst:1,nuesse:1}},
+  /* ---- Rezepte aus aller Welt (vereinfachte Schulküchen-Versionen) ---- */
+  {id:'w01',n:'Borschtsch (Rote-Bete-Suppe)',e:'🍲',ku:'ru',meal:['mi','ab'],veg:true,min:50,p:4,
+   z:['3 Rote Bete','¼ Weißkohl','2 Möhren','3 Kartoffeln','1 Zwiebel','1 EL Rapsöl','1,5 l Gemüsebrühe','2 EL Tomatenmark','4 EL Joghurt oder Schmand','Dill, Salz, Pfeffer, etwas Zitronensaft'],
+   s:['Gemüse schälen. Rote Bete und Möhren raspeln, Kohl in Streifen, Kartoffeln und Zwiebel in Würfel schneiden.','Zwiebel im Öl andünsten, Rote Bete, Möhren und Tomatenmark kurz mitbraten.','Brühe, Kohl und Kartoffeln dazugeben und 30 Minuten köcheln lassen.','Mit Zitrone, Salz und Pfeffer abschmecken. Mit 1 EL Joghurt und Dill servieren.'],
+   g:{gemuese:2,getreide:1,fette:1}},
+  {id:'w02',n:'Syrniki (Quarkpfannkuchen) mit Beeren',e:'🥞',ku:'ru',meal:['fr','sn'],veg:true,min:30,p:4,
+   z:['500 g Magerquark','2 Eier','5 EL Vollkornmehl','1 EL Zucker','1 Prise Salz','2 EL Rapsöl','300 g Beeren (frisch oder TK)','Naturjoghurt zum Servieren'],
+   s:['Quark, Eier, Mehl, Zucker und Salz zu einem festen Teig verrühren.','Mit nassen Händen kleine flache Taler formen.','In Öl bei mittlerer Hitze von jeder Seite 3–4 Minuten goldbraun braten.','Mit Beeren und einem Klecks Joghurt servieren.'],
+   g:{milch:1,obst:1,fette:1,getreide:1},k:['vk']},
+  {id:'w03',n:'Buchweizen mit Pilzen (Grechka)',e:'🍄',ku:'ru',meal:['mi','ab'],veg:true,min:25,p:2,
+   z:['150 g Buchweizen','250 g Champignons','1 Zwiebel','1 EL Rapsöl','Petersilie','Salz, Pfeffer'],
+   s:['Buchweizen mit der doppelten Menge Wasser und etwas Salz 15 Minuten garen.','Zwiebel und Pilze schneiden und im Öl anbraten.','Mit dem Buchweizen mischen, würzen und mit Petersilie bestreuen.'],
+   g:{getreide:2,gemuese:1,fette:1},k:['vk']},
+  {id:'w04',n:'Minestrone (Gemüsesuppe mit Bohnen)',e:'🍲',ku:'it',meal:['mi','ab'],veg:true,min:40,p:4,
+   z:['2 Möhren','1 Zucchini','2 Stangen Staudensellerie','1 Zwiebel','1 Dose weiße Bohnen','1 Dose gehackte Tomaten','100 g kleine Vollkornnudeln','1 l Gemüsebrühe','2 EL Olivenöl','4 EL geriebener Parmesan','Basilikum, Salz, Pfeffer'],
+   s:['Gemüse in kleine Würfel schneiden und im Olivenöl andünsten.','Tomaten und Brühe dazugeben, 15 Minuten köcheln lassen.','Nudeln und abgespülte Bohnen dazugeben und 10 Minuten weiterkochen.','Würzen und mit Parmesan und Basilikum servieren.'],
+   g:{gemuese:2,eiweiss:1,getreide:1,fette:1},k:['hue','vk']},
+  {id:'w05',n:'Pizza mit Vollkornboden und Gemüse',e:'🍕',ku:'it',meal:['mi','ab'],veg:true,min:45,p:4,
+   z:['400 g Vollkorn-Weizenmehl','1 Päckchen Trockenhefe','250 ml lauwarmes Wasser','2 EL Olivenöl','200 g passierte Tomaten','1 Paprika','1 Zucchini','100 g Champignons','125 g Mozzarella','Oregano, Salz'],
+   s:['Mehl, Hefe, Salz, Wasser und Öl zu einem Teig kneten, 30 Minuten gehen lassen.','Ofen auf 220 °C vorheizen. Teig dünn ausrollen und aufs Blech legen.','Mit Tomaten bestreichen, Gemüse in Scheiben darauf verteilen, Mozzarella zupfen.','Ca. 15 Minuten backen.'],
+   g:{getreide:2,gemuese:1,milch:1,fette:1},k:['vk']},
+  {id:'w06',n:'Dal (Linsencurry) mit Reis',e:'🍛',ku:'in',meal:['mi','ab'],veg:true,min:35,p:4,
+   z:['250 g rote Linsen','1 Dose gehackte Tomaten','1 Zwiebel','2 Knoblauchzehen','1 Stück Ingwer','2 TL Currypulver, 1 TL Kurkuma','1 EL Rapsöl','600 ml Gemüsebrühe','250 g Basmatireis','Koriander oder Petersilie'],
+   s:['Reis nach Packungsanweisung kochen.','Zwiebel, Knoblauch und Ingwer fein hacken und im Öl mit den Gewürzen andünsten.','Linsen, Tomaten und Brühe dazugeben und 15–20 Minuten köcheln, bis die Linsen weich sind.','Mit Salz abschmecken und mit Reis und Kräutern servieren.'],
+   g:{eiweiss:1,gemuese:1,getreide:2,fette:1},k:['hue']},
+  {id:'w07',n:'Chana Masala mit Fladenbrot und Raita',e:'🫘',ku:'in',meal:['mi','ab'],veg:true,min:30,p:4,
+   z:['2 Dosen Kichererbsen','1 Dose gehackte Tomaten','1 Zwiebel','2 Knoblauchzehen','2 TL Garam Masala, 1 TL Kreuzkümmel','1 EL Rapsöl','4 Vollkorn-Fladenbrote','Raita: 300 g Naturjoghurt, ½ Gurke, Minze'],
+   s:['Zwiebel und Knoblauch hacken, mit den Gewürzen im Öl andünsten.','Tomaten und abgespülte Kichererbsen dazugeben, 15 Minuten köcheln.','Für die Raita Gurke raspeln und mit Joghurt und Minze verrühren.','Mit Fladenbrot und Raita servieren.'],
+   g:{eiweiss:1,gemuese:1,getreide:1,milch:1,fette:1},k:['hue','vk']},
+  {id:'w08',n:'Menemen (Rührei mit Paprika und Tomaten)',e:'🍳',ku:'tr',meal:['fr','ab'],veg:true,min:20,p:2,
+   z:['4 Eier','2 Spitzpaprika','3 Tomaten','1 Zwiebel (nach Wunsch)','1 EL Olivenöl','Salz, Pul Biber oder Paprikapulver','Vollkorn-Fladenbrot'],
+   s:['Paprika und Zwiebel klein schneiden und im Öl weich dünsten.','Tomaten würfeln, dazugeben und 5 Minuten schmoren.','Eier darüber schlagen und unter Rühren stocken lassen.','Würzen und mit Fladenbrot servieren.'],
+   g:{eiweiss:1,gemuese:2,getreide:1,fette:1},k:['ei','vk']},
+  {id:'w09',n:'Kısır (Bulgursalat)',e:'🥗',ku:'tr',meal:['pa','mi','ab'],veg:true,min:25,p:4,
+   z:['200 g feiner Bulgur','1 EL Tomatenmark','1 EL Paprikamark (Biber Salçası)','1 Gurke','3 Tomaten','4 Frühlingszwiebeln','1 Bund Petersilie, Minze','Saft von 1 Zitrone','3 EL Olivenöl'],
+   s:['Bulgur mit 300 ml heißem Wasser übergießen und 15 Minuten quellen lassen.','Tomaten- und Paprikamark unterrühren.','Gemüse und Kräuter klein schneiden und untermischen.','Mit Zitronensaft, Öl und Salz abschmecken.'],
+   g:{getreide:1,gemuese:1,fette:1},k:['vk']},
+  {id:'w10',n:'Tortilla de patatas (spanisches Kartoffel-Omelett)',e:'🍳',ku:'es',meal:['mi','ab','pa'],veg:true,min:35,p:4,
+   z:['600 g Kartoffeln','1 Zwiebel','6 Eier','3 EL Olivenöl','Salz','Dazu: grüner Salat mit Tomaten'],
+   s:['Kartoffeln und Zwiebel in dünne Scheiben schneiden.','In einer Pfanne mit Öl bei mittlerer Hitze 15 Minuten weich garen.','Eier verquirlen, salzen, Kartoffeln untermischen und zurück in die Pfanne geben.','Bei kleiner Hitze stocken lassen, mit einem Teller wenden und fertig braten. Mit Salat servieren.'],
+   g:{getreide:1,eiweiss:1,fette:1,gemuese:1},k:['ei']},
+  {id:'w11',n:'Gazpacho (kalte Gemüsesuppe) mit Brot',e:'🍅',ku:'es',meal:['mi','ab'],veg:true,min:20,p:4,
+   z:['1 kg reife Tomaten','1 Gurke','1 rote Paprika','1 kleine Zwiebel','1 Knoblauchzehe','2 EL Olivenöl','1 EL Essig','4 Scheiben Vollkornbrot','Salz, Pfeffer'],
+   s:['Gemüse waschen, grob schneiden und mit Öl, Essig und Gewürzen fein pürieren.','Mindestens 1 Stunde kalt stellen.','Mit gewürfelter Gurke und Paprika bestreuen und mit Brot servieren.'],
+   g:{gemuese:2,getreide:1,fette:1},k:['vk']},
+  {id:'w12',n:'Gebratene Nudeln mit Gemüse und Tofu',e:'🍜',ku:'as',meal:['mi','ab'],veg:true,min:30,p:4,
+   z:['300 g Mie- oder Vollkornnudeln','200 g Tofu','2 Möhren','1 Paprika','200 g Brokkoli','2 Frühlingszwiebeln','2 EL Rapsöl','3 EL Sojasoße','1 Stück Ingwer'],
+   s:['Nudeln kochen und abgießen.','Tofu würfeln und im Öl knusprig braten, herausnehmen.','Gemüse in Streifen schneiden und mit Ingwer 5 Minuten im Wok braten.','Nudeln, Tofu und Sojasoße dazugeben und alles gut durchschwenken.'],
+   g:{getreide:2,gemuese:2,eiweiss:1,fette:1},k:['hue']},
+  {id:'w13',n:'Sushi-Bowl mit Lachs',e:'🍣',ku:'as',meal:['mi','ab'],veg:false,min:30,p:2,
+   z:['150 g Sushi- oder Naturreis','150 g Lachsfilet (gegart oder Räucherlachs)','½ Gurke','1 Möhre','½ Avocado','2 EL Edamame (TK)','2 EL Sojasoße','1 TL Sesam'],
+   s:['Reis nach Packungsanweisung kochen und etwas abkühlen lassen.','Lachs garen (Pfanne oder Ofen) oder Räucherlachs in Stücke zupfen.','Gurke und Möhre in Streifen, Avocado in Scheiben schneiden.','Alles auf dem Reis anrichten, mit Sojasoße und Sesam servieren.'],
+   g:{getreide:2,eiweiss:1,gemuese:1,fette:1},k:['fisch']},
+  {id:'w14',n:'Hähnchen-Gemüse-Curry (Thai-Art) mit Reis',e:'🍛',ku:'as',meal:['mi','ab'],veg:false,min:35,p:4,
+   z:['400 g Hähnchenbrust','1 Paprika','1 Zucchini','200 g Zuckerschoten oder Erbsen','200 ml Kokosmilch (light)','200 ml Brühe','1–2 TL milde Currypaste','1 EL Rapsöl','250 g Basmatireis'],
+   s:['Reis kochen.','Hähnchen in Streifen schneiden und im Öl anbraten.','Gemüse und Currypaste dazugeben, kurz mitbraten.','Kokosmilch und Brühe angießen, 10 Minuten köcheln lassen und mit Reis servieren.'],
+   g:{eiweiss:1,gemuese:2,getreide:2,fette:1},k:['fleisch']}
 ];
+const KUECHE = {ru:'🇷🇺 Russisch', it:'🇮🇹 Italienisch', in:'🇮🇳 Indisch', tr:'🇹🇷 Türkisch', es:'🇪🇸 Spanisch', as:'🥢 Asiatisch'};
+RECIPES.find(r => r.id === 'r06').ku = 'it';
+RECIPES.forEach(r => { r.k = r.k || []; r.meal = r.meal || []; });
 
 /* =====================================================================
    2. ZUSTAND & SPEICHERN (nur auf diesem Gerät)
@@ -442,7 +554,7 @@ function sanitizeRecipe(r){
   const lines = a => Array.isArray(a) ? a.map(x => String(x).slice(0,200)).filter(x => x.trim()).slice(0,30) : [];
   return {id:String(r.id || ('u' + uid())), n:String(r.n).slice(0,60), e:String(r.e || '🍽️').slice(0,4),
     meal:Array.isArray(r.meal) ? r.meal.filter(m => MEALS.some(M => M.id === m)) : [],
-    veg:!!r.veg, min:clampInt(r.min, 0, 600), p:clampInt(r.p || 1, 1, 20), z:lines(r.z), s:lines(r.s),
+    veg:!!r.veg, ku:(typeof r.ku === 'string' && KUECHE[r.ku]) ? r.ku : '', min:clampInt(r.min, 0, 600), p:clampInt(r.p || 1, 1, 20), z:lines(r.z), s:lines(r.s),
     g:sanitizeG(r.g), k:Array.isArray(r.k) ? r.k.filter(t => ['vk','fisch','fleisch','ei','hue'].includes(t)) : [], own:true};
 }
 const plan = () => S.plans[S.active];
@@ -478,6 +590,16 @@ function mengeStatus(k){
 const mengeDir = k => k < MENGE.G[0] ? 'low' : 'high';
 const mengeLabel = k => { const s = mengeStatus(k), d = mengeDir(k);
   return s === 'g' ? 'passt' : d === 'low' ? (s === 'y' ? 'eher wenig' : 'sehr wenig') : (s === 'y' ? 'ziemlich viel' : 'viel zu viel'); };
+/* Wochenstatus aus dem Durchschnitt (ohne Rundung): grün = Zielbereich ± 0,15 pro Tag (≈ 1 Portion pro Woche),
+   rot = außerhalb der gelben Bereiche, dazwischen gelb. */
+function statusAvg(gid, v){
+  const G = GMAP[gid], tol = 0.15, lo = G.G[0][0], hi = G.G[0][1];
+  if(v >= lo - tol && v <= hi + tol) return 'g';
+  const yl = G.Y.filter(([a,b]) => b < lo), yh = G.Y.filter(([a,b]) => a > hi);
+  const redLow = yl.length ? Math.min(...yl.map(y => y[0])) - 0.5 : lo - tol;
+  const redHigh = yh.length ? Math.max(...yh.map(y => y[1])) + 0.5 : hi + tol;
+  return (v < redLow || v > redHigh) ? 'r' : 'y';
+}
 function direction(gid, v){ return Math.round(v) < GMAP[gid].G[0][0] ? 'low' : 'high'; }
 
 function evaluate(p){
@@ -489,21 +611,16 @@ function evaluate(p){
   if(n) GROUPS.forEach(G => { avg[G.id] = idx.reduce((a,i) => a + sums[i][G.id], 0) / n; });
   const kcal = p.days.map(dayKcal);
   const menge = p.days.map((d,i) => dayPlanned(d) ? mengeStatus(kcal[i]) : null);
-  let green = 0, total = 0;
-  idx.forEach(i => { GROUPS.forEach(G => { total++; if(st[i][G.id] === 'g') green++; }); total++; if(menge[i] === 'g') green++; });
-  const share = total ? green / total : 0;
-  let red = 0; idx.forEach(i => { GROUPS.forEach(G => { if(st[i][G.id] === 'r') red++; }); if(menge[i] === 'r') red++; });
-  const redShare = total ? red / total : 0;
-  // 3 Sterne nur ohne rote Werte; viele rote Werte drücken die Wertung
-  let stars = !n ? 0 : (share >= .8 && red === 0) ? 3 : (share >= .6 && redShare <= .15) ? 2 : share >= .35 ? 1 : 0;
+  // Wochenbilanz: Gruppen werden über die Woche ausgeglichen (Durchschnitt der geplanten Tage).
+  // Ausnahmen: Getränke und Menge insgesamt gelten jeden Tag – Trinken und Essen kann man nicht vor- oder nachholen.
+  const dailyStatus = arr => arr.every(x => x === 'g') ? 'g' : arr.some(x => x === 'r') ? 'r' : 'y';
+  const wst = {};
+  GROUPS.forEach(G => { wst[G.id] = !n ? 'n' : G.id === 'getraenke' ? dailyStatus(idx.map(i => st[i].getraenke)) : statusAvg(G.id, avg[G.id]); });
+  wst.menge = n ? dailyStatus(idx.map(i => menge[i])) : 'n';
+  const PT = {g:2, y:1, r:0, n:0};
   const overDays = idx.filter(i => menge[i] === 'r' && mengeDir(kcal[i]) === 'high');
   const muchDays = idx.filter(i => menge[i] === 'y' && mengeDir(kcal[i]) === 'high');
   const lowDays = idx.filter(i => menge[i] !== 'g' && mengeDir(kcal[i]) === 'low');
-  // Ausreißer deckeln: Überernährung an einem Tag = keine Sterne; viel/zu wenig = höchstens 2
-  // Ein Tag mit mehreren roten Werten oder „ziemlich viel“ = höchstens 1 Stern
-  const dayRed = i => GROUPS.filter(G => st[i][G.id] === 'r').length + (menge[i] === 'r' ? 1 : 0);
-  if(overDays.length) stars = 0;
-  else if((muchDays.length || lowDays.some(i => menge[i] === 'r') || idx.some(i => dayRed(i) >= 2)) && stars > 1) stars = 1;
   const kcalAvg = n ? idx.reduce((a,i) => a + kcal[i], 0) / n : 0;
 
   // Wochen-Checks
@@ -520,6 +637,7 @@ function evaluate(p){
     }));
   });
   const vkPct = getr ? Math.round(vk / getr * 100) : 0;
+  const weekFull = n === 7;
   const checks = [
     {ok:fisch >= 1, t:'Fisch mindestens 1× pro Woche', v:fisch + '×', tip:'Fisch liefert Jod und gesunde Omega-3-Fette.'},
     {ok:fleisch <= 3, t:'Fleisch & Wurst höchstens 3× pro Woche', v:fleisch + '×', tip:'Weniger Fleisch und Wurst ist gut für die Gesundheit und für das Klima.'},
@@ -528,6 +646,15 @@ function evaluate(p){
     {ok:n > 0 && frDays === n, t:'An jedem geplanten Tag ein Frühstück', v:frDays + '/' + n, tip:'Ein Frühstück gibt Energie für den Schulvormittag.'},
     {ok:names.size >= 20, t:'Abwechslung: mindestens 20 verschiedene Lebensmittel/Gerichte', v:names.size, tip:'Je bunter der Plan, desto mehr verschiedene Nährstoffe.'}
   ];
+
+  // Punkte: 9 Gruppen + Menge (je 0–2) + 6 Wochen-Checks (je 0–1) = 26
+  const pts = GROUPS.reduce((a,G) => a + PT[wst[G.id]], 0) + PT[wst.menge] + checks.filter(c => c.ok).length;
+  const maxPts = GROUPS.length * 2 + 2 + checks.length;
+  const share = n ? pts / maxPts : 0;
+  let stars = !n ? 0 : pts === maxPts ? 5 : share >= .85 ? 4 : share >= .7 ? 3 : share >= .5 ? 2 : share >= .3 ? 1 : 0;
+  // Grenzen des Ausgleichs: Überernährung an einem Tag lässt sich nicht „wegplanen“
+  if(overDays.length) stars = Math.min(stars, 1);
+  else if(lowDays.some(i => menge[i] === 'r') || wst.getraenke === 'r') stars = Math.min(stars, 3);
 
   // Tipps: schwächste Gruppen zuerst (rot vor gelb, große Abweichung zuerst)
   const tips = [];
@@ -542,8 +669,8 @@ function evaluate(p){
     if(bad.length && status(G.id, avg[G.id]) !== 'r' && G.high)
       { tips.push({head:G.n + ' – viel zu viel am ' + bad.map(i => DAYS[i] + ' (' + sums[i][G.id] + ')').join(', '), s:'r', txt:G.high}); tipped.add(G.id); }
   });
-  if(n) GROUPS.map(G => {
-    const s = status(G.id, avg[G.id]); const dir = direction(G.id, avg[G.id]);
+  if(n) GROUPS.filter(G => G.id !== 'getraenke').map(G => {
+    const s = wst[G.id]; const dir = direction(G.id, avg[G.id]);
     const lo = G.G[0][0], hi = G.G[0][1];
     const dev = avg[G.id] < lo ? lo - avg[G.id] : Math.max(0, avg[G.id] - hi);
     return {G, s, dir, score:(s === 'r' ? 10 : s === 'y' ? 5 : 0) + dev};
@@ -553,8 +680,10 @@ function evaluate(p){
   });
   checks.filter(c => !c.ok).forEach(c => { if(tips.length < 6) tips.push({head:null, s:'y', txt:c.t + ': ' + c.tip}); });
 
-  const strengths = n ? GROUPS.filter(G => status(G.id, avg[G.id]) === 'g' && !idx.some(i => st[i][G.id] === 'r')) : [];
-  return {idx, n, sums, st, avg, green, total, share, stars, checks, tips, strengths, kcal, menge, kcalAvg, overDays};
+  if(n && wst.getraenke !== 'g' && !tips.some(t => t.head && t.head.startsWith('Getränke')))
+    tips.unshift({head:'Getränke – an jedem Tag', s:wst.getraenke, txt:'Trinken kann man nicht vorschießen oder nachholen: Plane an JEDEM Tag 6 bis 10 Gläser.'});
+  const strengths = n ? GROUPS.filter(G => wst[G.id] === 'g') : [];
+  return {idx, n, sums, st, avg, wst, pts, maxPts, share, stars, checks, tips, strengths, kcal, menge, kcalAvg, overDays, weekFull};
 }
 function dayScore(p, i){
   const d = p.days[i]; if(!dayPlanned(d)) return null;
@@ -574,18 +703,21 @@ const TABS = [
   {id:'plan',n:'📅 Wochenplan'},{id:'eval',n:'📊 Bewertung'},{id:'rez',n:'📖 Rezepte'},{id:'info',n:'ℹ️ So wird bewertet'}
 ];
 const TIPS = {
-  plan:['Wähle oben den Tag und tippe bei einer Mahlzeit auf „＋ Hinzufügen“.',
+  plan:['Wähle oben den Tag und tippe bei einer Mahlzeit auf „＋ Hinzufügen“. Mit der Suche findest du Lebensmittel schneller.',
         '1 Portion = so viel, wie in deine Hand passt (Handmaß). Gemüse klein geschnitten: beide Hände.',
         'Getränke zählst du extra mit dem Zähler 💧 (Wasser, ungesüßter Tee, Saftschorle).',
         'Mit „Tag kopieren“ übernimmst du einen Tag und änderst nur, was anders ist.',
-        'Plan A und Plan B: Plane z. B. erst eine Woche, bewerte sie und verbessere sie dann in Plan B.'],
+        'Plan A und Plan B: Plane z. B. erst eine Woche, bewerte sie und verbessere sie dann in Plan B.',
+        '🎲 Keine Idee? Lass dir eine Woche würfeln – „gesund“ als Vorbild oder „komplett zufällig“ zum Verbessern.'],
   eval:['Grün = im Zielbereich, Gelb = knapp daneben, Rot = deutlich daneben.',
+        'Bewertet wird die ganze Woche: Zu wenig Gemüse am Montag kannst du am Dienstag ausgleichen. Getränke und „Menge insgesamt“ zählen aber an jedem Tag.',
         '„Menge insgesamt“ prüft, ob an einem Tag insgesamt zu viel oder zu wenig gegessen wird – auch gesunde Lebensmittel kann man übertreiben.',
         'Bewertet werden nur Tage, an denen etwas eingetragen ist.',
         'Lies zuerst die Tipps unten – sie zeigen, wo du am meisten verbessern kannst.',
         'Vergleiche Plan A und Plan B: Welche Änderung hat am meisten gebracht?'],
   rez:['Tippe auf ein Rezept, um Zutaten und Zubereitung zu sehen.',
        'Mit „In Wochenplan eintragen“ landet das Gericht direkt in deinem Plan.',
+       'Du möchtest Zutaten ändern? Tippe beim Rezept auf „✏️ Anpassen“. Deine Version wird als eigenes Rezept gespeichert.',
        'Eigene Rezepte: Trage bei den Pyramiden-Portionen ein, was EINE Person davon isst.',
        'Rezepte teilen: „Rezepte exportieren“ erzeugt eine Datei, die du im Kursraum hochladen kannst.']
 };
@@ -626,7 +758,7 @@ function vPlan(){
       return `<button aria-pressed="${S.day === i}" data-a="day" data-v="${i}" aria-label="${n}">${DSH[i]}
         <span class="mini"><span class="dot ${cls}"></span> ${sc == null ? '–' : sc + '/10'}</span></button>`;
     }).join('')}</div>
-    <p class="small">Punkt am Tag: wie viele der 10 Kriterien im Ziel liegen (9 Lebensmittelgruppen + Menge insgesamt).</p></div>`;
+    <p class="small">Punkt am Tag: wie viele der 10 Kriterien an diesem Tag im Ziel liegen. Einzelne Tage dürfen abweichen – die Sterne gibt es für die ganze Woche.</p></div>`;
 
   h += `<div class="plan-grid"><div class="card"><div class="row"><h2>${DAYS[S.day]}</h2><span class="spacer"></span>
       <button data-a="copyday">Tag kopieren → ${S.day < 6 ? DAYS[S.day + 1] : DAYS[0]}</button>
@@ -646,6 +778,9 @@ function vPlan(){
   h += `</div><div class="card"><h3>Tagesbilanz ${DAYS[S.day]}</h3><p class="small">Strich = Empfehlung pro Tag</p>${mengeRow(dayKcal(d))}${balance(s, false)}
       <p class="small" style="margin-top:10px">Ausführliche Auswertung der ganzen Woche: Reiter „📊 Bewertung“.</p></div></div>`;
 
+  h += `<div class="card"><h3>🎲 Zufallswoche</h3><p class="small">Ersetzt den Plan „${esc(p.title)}“. Tipp: Würfle in Plan A und verbessere die Woche in Plan B.</p><div class="row" style="margin-top:8px">
+      <button data-a="randHealthy">🎲 Gesunde Zufallswoche</button>
+      <button data-a="randAll">🎲 Komplett zufällig</button></div></div>`;
   h += `<div class="card"><h3>Sichern, teilen, drucken</h3><div class="row" style="margin-top:8px">
       <button data-a="print">🖨️ Drucken / PDF für Goodnotes</button>
       <button data-a="exportPlan">⬇️ Plan exportieren</button>
@@ -660,6 +795,24 @@ function mengeRow(k){
   return `<div class="bal" style="border-bottom:2px solid var(--line);margin-bottom:4px"><span aria-hidden="true">⚖️</span><span class="nm">Menge insgesamt</span>
       <span class="val ${st}">${mengeLabel(k)}</span>
       <div class="bar" aria-hidden="true"><i style="width:${w}%;background:#8a948f"></i><b style="left:calc(${mk}% - 1px)"></b></div></div>`;
+}
+function mengeRowWeek(E){
+  const k = E.kcalAvg, w = Math.min(100, k / MENGE.max * 100), mk = MENGE.ref / MENGE.max * 100;
+  const lab = {g:'jeden Tag passend', y:'an einzelnen Tagen daneben', r:'an einzelnen Tagen deutlich daneben', n:'–'}[E.wst.menge];
+  return `<div class="bal" style="border-bottom:2px solid var(--line);margin-bottom:4px"><span aria-hidden="true">⚖️</span><span class="nm">Menge insgesamt <span class="small">(zählt täglich)</span></span>
+      <span class="val ${E.wst.menge}">${lab}</span>
+      <div class="bar" aria-hidden="true"><i style="width:${w}%;background:#8a948f"></i><b style="left:calc(${mk}% - 1px)"></b></div></div>`;
+}
+function weekBalance(E){
+  return GROUPS.map(G => {
+    const sum = E.idx.reduce((a,i) => a + E.sums[i][G.id], 0), tgt = G.t * E.n, stt = E.wst[G.id];
+    const max = Math.max(tgt * 2, 4, sum);
+    const w = Math.min(100, sum / max * 100), mk = tgt / max * 100;
+    const zl = G.id === 'extras' ? 'höchstens ' + tgt : G.id === 'getraenke' ? tgt + ' Gläser' : tgt;
+    return `<div class="bal"><span aria-hidden="true">${G.e}</span><span class="nm">${esc(G.n)}${G.id === 'getraenke' ? ' <span class="small">(zählt täglich)</span>' : ''}</span>
+      <span class="val ${stt}">${G.id === 'getraenke' && stt !== 'g' ? (() => { const b = E.idx.filter(i => E.st[i].getraenke !== 'g').length; return b + (b === 1 ? ' Tag' : ' Tage') + ' daneben'; })() : sum + ' <span class="small">/ ' + zl + '</span>'}</span>
+      <div class="bar" aria-hidden="true"><i style="width:${w}%;background:${G.c}"></i><b style="left:calc(${mk}% - 1px)"></b></div></div>`;
+  }).join('');
 }
 function balance(s, isAvg){
   return GROUPS.map(G => {
@@ -679,19 +832,20 @@ function vEval(){
   if(!E.n) return h + `<div class="card"><p>In „${esc(p.title)}“ ist noch nichts eingetragen.</p>
       <button class="pri" data-a="tab" data-v="plan">Zum Wochenplan</button></div>`;
   const other = evaluate(S.plans[1 - S.active]);
-  const starTxt = ['Da geht noch viel!','Guter Anfang!','Schon richtig gut!','Sehr ausgewogen!'][E.stars];
+  const starTxt = ['Da geht noch viel!','Ein Anfang!','Auf dem Weg!','Schon gut!','Richtig gut!','Sehr ausgewogen!'][E.stars];
   h += `<div class="eval-top">
-    <div class="card"><h3>Ausgewogenheit</h3><div class="stars" aria-label="${E.stars} von 3 Sternen">${'★'.repeat(E.stars)}<span style="color:#d5d0c4">${'★'.repeat(3 - E.stars)}</span></div>
-      <p><b>${E.overDays.length ? 'Überernährung an ' + (E.overDays.length === 1 ? 'einem Tag' : E.overDays.length + ' Tagen') + ' – keine Sterne.' : starTxt}</b></p><p class="small">${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %) · ${E.n} von 7 Tagen geplant</p></div>
+    <div class="card"><h3>Ausgewogenheit</h3><div class="stars" aria-label="${E.stars} von 5 Sternen">${'★'.repeat(E.stars)}<span style="color:#d5d0c4">${'★'.repeat(5 - E.stars)}</span></div>
+      <p><b>${E.overDays.length ? 'Überernährung an ' + (E.overDays.length === 1 ? 'einem Tag' : E.overDays.length + ' Tagen') + ' – höchstens 1 Stern.' : starTxt}</b></p><p class="small">${E.pts} von ${E.maxPts} Punkten (${Math.round(E.share * 100)} %) · ${E.n} von 7 Tagen geplant${E.weekFull ? '' : ' – <b>vorläufig</b>, plane alle 7 Tage'}</p>
+      <p class="small">Bewertet wird die ganze Woche: Was an einem Tag fehlt, kannst du an anderen Tagen ausgleichen. Getränke und „Menge insgesamt“ zählen aber jeden Tag.</p></div>
     <div class="card"><h3>Vergleich der Pläne</h3>
       ${S.plans.map((pp, i) => { const e = i === S.active ? E : other;
-        return `<p>${i === S.active ? '▶ ' : ''}<b>${esc(pp.title)}</b>: ${e.n ? '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars) + ' · ' + Math.round(e.share * 100) + ' %' : 'noch leer'}</p>`; }).join('')}
+        return `<p>${i === S.active ? '▶ ' : ''}<b>${esc(pp.title)}</b>: ${e.n ? '★'.repeat(e.stars) + '☆'.repeat(5 - e.stars) + ' · ' + e.pts + '/' + e.maxPts + ' Punkte' : 'noch leer'}</p>`; }).join('')}
       <p class="small">Tipp: Kopiere Plan A nach Plan B und verbessere ihn dort.</p></div>
     <div class="card"><h3>Das klappt schon</h3>${E.strengths.length ? '<p>' + E.strengths.map(G => G.e + ' ' + esc(G.n)).join('<br>') + '</p>' : '<p class="small">Noch keine Gruppe im Mittel im Zielbereich.</p>'}</div>
   </div>`;
   h += `<div class="card"><h3>Deine wichtigsten Verbesserungen</h3>` +
     (E.tips.length ? `<ol class="tips">${E.tips.map(t => `<li><span class="dot ${t.s}"></span> ${t.head ? '<b>' + esc(t.head) + ':</b> ' : ''}${esc(t.txt)}</li>`).join('')}</ol>` : '<p>Super – keine großen Baustellen!</p>') + `</div>`;
-  h += `<div class="plan-grid"><div class="card"><h3>Durchschnitt pro Tag</h3><p class="small">Strich = Empfehlung</p>${mengeRow(E.kcalAvg)}${balance(E.avg, true)}</div>
+  h += `<div class="plan-grid"><div class="card"><h3>Wochenkonto</h3><p class="small">Summe der ${E.n} geplanten Tage / Ziel für diese Tage · Strich = Ziel</p>${mengeRowWeek(E)}${weekBalance(E)}</div>
     <div class="card"><h3>Wochen-Checks</h3>${E.checks.map(c => `<div class="check"><span class="ic">${c.ok ? '✅' : '⚠️'}</span>
       <span>${esc(c.t)}<br><span class="small">${esc(c.tip)}</span></span><span class="val ${c.ok ? 'g' : 'y'}">${esc(c.v)}</span></div>`).join('')}</div></div>`;
   h += `<div class="card"><h3>Tag für Tag</h3><div style="overflow-x:auto"><table class="matrix"><thead><tr><th>Gruppe</th>${DSH.map(d => `<th>${d}</th>`).join('')}</tr></thead><tbody>` +
@@ -711,6 +865,7 @@ function vRez(){
   h += `<div class="card"><div class="row"><div style="flex:1;min-width:200px"><input type="search" data-in="rsearch" placeholder="Rezept suchen …" value="${esc(UI.rSearch)}" aria-label="Rezept suchen"></div>
       <button class="pri" data-a="rnew">＋ Eigenes Rezept</button></div>
     <div class="filters">${F2.map(([k,n]) => `<button aria-pressed="${UI.rFilter === k}" data-a="rfilter" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="filters" style="margin-top:0"><span class="small" style="align-self:center">Küche:</span>${Object.entries(KUECHE).map(([k,n]) => `<button aria-pressed="${UI.rFilter === k}" data-a="rfilter" data-v="${k}">${n}</button>`).join('')}</div>
     <div class="rgrid" id="rgrid">${recipeCards()}</div></div>`;
   h += `<div class="card"><h3>Rezepte teilen</h3><div class="row" style="margin-top:8px">
       <button data-a="exportRec" ${S.own.length ? '' : 'disabled'}>⬇️ Eigene Rezepte exportieren (${S.own.length})</button>
@@ -724,22 +879,23 @@ function recipeCards(){
     if(UI.rFilter === 'veg' && !r.veg) return false;
     if(UI.rFilter === 'own' && !r.own) return false;
     if(['fr','pa','mi','sn','ab'].includes(UI.rFilter) && !r.meal.includes(UI.rFilter)) return false;
+    if(KUECHE[UI.rFilter] && r.ku !== UI.rFilter) return false;
     if(q && !(r.n.toLowerCase().includes(q) || r.z.join(' ').toLowerCase().includes(q))) return false;
     return true;
   });
   if(!list.length) return '<p class="small">Kein Rezept gefunden.</p>';
   return list.map(r => `<button class="rcard" data-a="rview" data-v="${esc(r.id)}"><span class="big">${esc(r.e)}</span>
-    <b>${esc(r.n)}</b><span>${r.own ? '<span class="tag own">⭐ eigenes</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}</span>
+    <b>${esc(r.n)}</b><span>${r.ku && KUECHE[r.ku] ? `<span class="tag">${KUECHE[r.ku]}</span>` : ''}${r.own ? '<span class="tag own">⭐ eigenes</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}</span>
     <span class="small">${esc(gText(r.g))}</span></button>`).join('');
 }
 function findRecipe(id){ return allRecipes().find(r => r.id === id); }
 function vRezDetail(){
   const r = findRecipe(UI.rView); if(!r){ UI.rView = null; return vRez(); }
   let h = `<div class="sec-head"><button data-a="rback">← Alle Rezepte</button><span class="spacer"></span>
-    ${r.own ? `<button data-a="redit" data-v="${esc(r.id)}">✏️ Bearbeiten</button><button data-a="rdel" data-v="${esc(r.id)}">🗑 Löschen</button>` : ''}
+    ${r.own ? `<button data-a="redit" data-v="${esc(r.id)}">✏️ Bearbeiten</button><button data-a="rdel" data-v="${esc(r.id)}">🗑 Löschen</button>` : `<button data-a="radapt" data-v="${esc(r.id)}">✏️ Anpassen</button>`}
     <button data-a="rcopy" data-v="${esc(r.id)}">📋 Als Text kopieren</button></div>`;
   h += `<div class="card"><div class="row"><span style="font-size:2.6rem">${esc(r.e)}</span><div><h2>${esc(r.n)}</h2>
-    <div>${r.own ? '<span class="tag own">⭐ eigenes Rezept</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}<span class="tag">👥 für ${r.p} ${r.p === 1 ? 'Person' : 'Personen'}</span>
+    <div>${r.ku && KUECHE[r.ku] ? `<span class="tag">${KUECHE[r.ku]}</span>` : ''}${r.own ? '<span class="tag own">⭐ eigenes Rezept</span>' : ''}${r.veg ? '<span class="tag">🌱 vegetarisch</span>' : ''}${r.min ? `<span class="tag">⏱ ${r.min} min</span>` : ''}<span class="tag">👥 für ${r.p} ${r.p === 1 ? 'Person' : 'Personen'}</span>
     ${r.meal.map(m => { const M = MEALS.find(x => x.id === m); return `<span class="tag">${M.e} ${M.n}</span>`; }).join('')}</div></div></div>
     <div class="detail-grid" style="margin-top:14px"><div><h3>Zutaten</h3><ul class="zut">${r.z.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="small">keine Angaben</li>'}</ul></div>
     <div><h3>Zubereitung</h3><ol class="steps">${r.s.map(x => `<li>${esc(x)}</li>`).join('') || '<li class="small">keine Angaben</li>'}</ol></div></div>
@@ -770,11 +926,13 @@ function targetPicker(action, id){
 const EMOS = ['🍽️','🥗','🍲','🍝','🥪','🌯','🥣','🍳','🐟','🍗','🥔','🍚','🥞','🍓','🍏','🥤','🥕','🫘'];
 function vRezForm(){
   const r = UI.rEdit;
-  let h = `<div class="sec-head"><button data-a="rcancel">← Abbrechen</button><h2>${r.id ? 'Rezept bearbeiten' : 'Eigenes Rezept'}</h2></div><div class="card">
+  let h = `<div class="sec-head"><button data-a="rcancel">← Abbrechen</button><h2>${r.id ? 'Rezept bearbeiten' : r.from ? 'Rezept anpassen' : 'Eigenes Rezept'}</h2></div><div class="card">
+    ${r.from ? `<div class="tipbox">Du änderst eine Kopie von „${esc(r.from)}“. Das Original bleibt erhalten. Wenn du Zutaten austauschst, passe unten auch die Pyramiden-Portionen an – z. B. Vollkornnudeln statt Nudeln: „Vollkorn“ antippen; Honig dazu: 1 Extra mehr.</div>` : ''}
     <label for="fn">Name des Gerichts *</label><input type="text" id="fn" maxlength="60" data-in="f.n" value="${esc(r.n)}" placeholder="z. B. Gemüse-Omelett">
     <label>Symbol</label><div class="emo-pick">${EMOS.map(e => `<button aria-pressed="${r.e === e}" data-a="femo" data-v="${e}" aria-label="Symbol ${e}">${e}</button>`).join('')}</div>
     <label>Passt zu</label><div class="filters" style="margin:0">${MEALS.map(m => `<button aria-pressed="${r.meal.includes(m.id)}" data-a="fmeal" data-v="${m.id}">${m.e} ${m.n}</button>`).join('')}
       <button aria-pressed="${r.veg}" data-a="fveg">🌱 vegetarisch</button></div>
+    <label>Küche (freiwillig)</label><div class="filters" style="margin:0">${Object.entries(KUECHE).map(([k,n]) => `<button aria-pressed="${r.ku === k}" data-a="fku" data-v="${k}">${n}</button>`).join('')}</div>
     <div class="row" style="align-items:flex-end"><div style="width:180px"><label for="fmin">Zeit (Minuten)</label><input type="number" id="fmin" min="0" max="600" inputmode="numeric" data-in="f.min" value="${r.min || ''}"></div>
       <div style="width:180px"><label for="fp">für Personen</label><input type="number" id="fp" min="1" max="20" inputmode="numeric" data-in="f.p" value="${r.p}"></div></div>
     <label for="fz">Zutaten (eine pro Zeile)</label><textarea id="fz" data-in="f.z" placeholder="200 g Vollkornnudeln&#10;1 Paprika">${esc(r.z.join('\n'))}</textarea>
@@ -834,9 +992,28 @@ function renderSheet(){
   const {meal} = UI.sheet; const M = MEALS.find(m => m.id === meal);
   const arr = plan().days[S.day].meals[meal];
   const cats = CATS.map(c => ({id:c.id, n:c.n, e:c.e})).concat([{id:'rez',n:'Rezepte',e:'📖'},{id:'eigen',n:'Eigenes',e:'✏️'}]);
+  let body = sheetBody();
+  ov.innerHTML = `<div class="sheet"><div class="sheet-head"><div class="row"><h3>${M.e} ${DAYS[S.day]} · ${M.n}</h3><span class="spacer"></span><button class="pri" data-a="close">Fertig</button></div>
+    <div class="cur" aria-live="polite">${arr.length ? arr.map((it,j) => `<span class="chip"><span class="em">${esc(it.e)}</span>${esc(it.n)}<button class="x" aria-label="${esc(it.n)} entfernen" data-a="rm" data-m="${meal}" data-j="${j}">✕</button></span>`).join('') : '<span class="small">Noch nichts ausgewählt – tippe unten auf Lebensmittel.</span>'}</div>
+    <div style="margin-top:8px"><input type="search" id="psearch" data-in="psearch" value="${esc(UI.q || '')}" placeholder="🔍 Suchen, z. B. Honig, Pizza, Mango …" aria-label="Lebensmittel suchen"></div>
+    <div class="cats" role="group" aria-label="Kategorie">${cats.map(c => `<button aria-pressed="${!UI.q && UI.cat === c.id}" data-a="cat" data-v="${c.id}">${c.e} ${esc(c.n)}</button>`).join('')}</div></div>
+    <div class="sheet-body">${body}</div></div>`;
+  ov.classList.remove('hidden');
+  ov.querySelector('.sheet-body').scrollTop = keepScroll;
+}
+const tile = (it, attrs) => `<button class="tile" ${attrs}><span class="em">${esc(it.e)}</span><span class="nm">${esc(it.n)}</span><span class="gp">${esc(gText(it.g))}</span></button>`;
+function sheetBody(){
   let body = '';
+  const q = (UI.q || '').trim().toLowerCase();
+  if(q){
+    const hits = [];
+    CATS.forEach(c => c.items.forEach((it,i) => { if(it.n.toLowerCase().includes(q)) hits.push(tile(it, `data-a="addfood" data-c="${c.id}" data-i="${i}"`)); }));
+    allRecipes().forEach(r => { if(r.n.toLowerCase().includes(q)) hits.push(tile(r, `data-a="addrec" data-v="${esc(r.id)}"`)); });
+    return hits.length ? `<div class="tiles">${hits.join('')}</div>`
+      : `<p>Nichts gefunden. Unter „✏️ Eigenes“ kannst du „${esc(UI.q)}“ selbst eintragen.</p><button data-a="custfromq">✏️ „${esc(UI.q)}“ selbst eintragen</button>`;
+  }
   if(UI.cat === 'rez'){
-    body = `<div class="tiles">${allRecipes().map(r => `<button class="tile" data-a="addrec" data-v="${esc(r.id)}"><span class="em">${esc(r.e)}</span><span class="nm">${esc(r.n)}</span><span class="gp">${esc(gText(r.g))}</span></button>`).join('')}</div>`;
+    body = `<div class="tiles">${allRecipes().map(r => tile(r, `data-a="addrec" data-v="${esc(r.id)}"`)).join('')}</div>`;
   }else if(UI.cat === 'eigen'){
     const c = UI.custom || (UI.custom = {n:'', grp:'gemuese'});
     body = `<p>Fehlt ein Lebensmittel? Trage es selbst ein und wähle seine Gruppe.</p>
@@ -845,14 +1022,9 @@ function renderSheet(){
       <div style="margin-top:12px"><button class="pri" data-a="addcustom">＋ Hinzufügen</button></div><p id="cerr" class="small" style="color:var(--r)"></p>`;
   }else{
     const cat = CATS.find(c => c.id === UI.cat);
-    body = `<div class="tiles">${cat.items.map((it,i) => `<button class="tile" data-a="addfood" data-c="${cat.id}" data-i="${i}"><span class="em">${esc(it.e)}</span><span class="nm">${esc(it.n)}</span><span class="gp">${esc(gText(it.g))}</span></button>`).join('')}</div>`;
+    body = `<div class="tiles">${cat.items.map((it,i) => tile(it, `data-a="addfood" data-c="${cat.id}" data-i="${i}"`)).join('')}</div>`;
   }
-  ov.innerHTML = `<div class="sheet"><div class="sheet-head"><div class="row"><h3>${M.e} ${DAYS[S.day]} · ${M.n}</h3><span class="spacer"></span><button class="pri" data-a="close">Fertig</button></div>
-    <div class="cur" aria-live="polite">${arr.length ? arr.map((it,j) => `<span class="chip"><span class="em">${esc(it.e)}</span>${esc(it.n)}<button class="x" aria-label="${esc(it.n)} entfernen" data-a="rm" data-m="${meal}" data-j="${j}">✕</button></span>`).join('') : '<span class="small">Noch nichts ausgewählt – tippe unten auf Lebensmittel.</span>'}</div>
-    <div class="cats" role="group" aria-label="Kategorie">${cats.map(c => `<button aria-pressed="${UI.cat === c.id}" data-a="cat" data-v="${c.id}">${c.e} ${esc(c.n)}</button>`).join('')}</div></div>
-    <div class="sheet-body">${body}</div></div>`;
-  ov.classList.remove('hidden');
-  ov.querySelector('.sheet-body').scrollTop = keepScroll;
+  return body;
 }
 
 /* ---- Druckansicht ---- */
@@ -866,15 +1038,76 @@ function buildPrint(){
     `<tr><td><b>Kriterien im Ziel</b></td>${p.days.map((d,i) => { const s = dayScore(p,i); return `<td>${s == null ? '–' : s + ' / 10'}</td>`; }).join('')}</tr></tbody></table>`;
   h += `<div class="pg"><h1>Bewertung</h1>`;
   if(!E.n){ h += '<p>Noch nichts eingetragen.</p></div>'; return h; }
-  h += `<p><b>Ausgewogenheit:</b> ${'★'.repeat(E.stars)}${'☆'.repeat(3 - E.stars)} – ${E.green} von ${E.total} Tageszielen erreicht (${Math.round(E.share * 100)} %), ${E.n} Tage geplant.</p>
-    <table style="width:auto;min-width:60%"><thead><tr><th>Gruppe</th><th>Ø pro Tag</th><th>Empfehlung</th><th>Bewertung</th></tr></thead><tbody>` +
-    GROUPS.map(G => { const st = status(G.id, E.avg[G.id]); return `<tr><td>${G.e} ${esc(G.n)}</td><td>${fmt(E.avg[G.id])}</td><td>${esc(G.ziel)}</td><td><span class="dot ${st}"></span> ${{g:'im Ziel',y:'knapp daneben',r:'deutlich daneben'}[st]}</td></tr>`; }).join('') +
-    `<tr><td>⚖️ Menge insgesamt</td><td>–</td><td>passend zum Bedarf</td><td><span class="dot ${mengeStatus(E.kcalAvg)}"></span> ${mengeLabel(E.kcalAvg)}</td></tr>` +
+  h += `<p><b>Ausgewogenheit:</b> ${'★'.repeat(E.stars)}${'☆'.repeat(5 - E.stars)} – ${E.pts} von ${E.maxPts} Punkten (${Math.round(E.share * 100)} %), ${E.n} Tage geplant.</p>
+    <table style="width:auto;min-width:60%"><thead><tr><th>Gruppe</th><th>Woche (Summe)</th><th>Ziel für ${E.n} Tage</th><th>Bewertung</th></tr></thead><tbody>` +
+    GROUPS.map(G => { const st = E.wst[G.id]; const sum = E.idx.reduce((a,i) => a + E.sums[i][G.id], 0); return `<tr><td>${G.e} ${esc(G.n)}</td><td>${sum}</td><td>${G.id === 'extras' ? 'höchstens ' : ''}${G.t * E.n}</td><td><span class="dot ${st}"></span> ${{g:'im Ziel',y:'knapp daneben',r:'deutlich daneben'}[st]}</td></tr>`; }).join('') +
+    `<tr><td>⚖️ Menge insgesamt (täglich)</td><td>–</td><td>passend zum Bedarf</td><td><span class="dot ${E.wst.menge}"></span> ${{g:'jeden Tag passend',y:'an einzelnen Tagen daneben',r:'an einzelnen Tagen deutlich daneben'}[E.wst.menge]}</td></tr>` +
     `</tbody></table><p><b>Wochen-Checks:</b><br>${E.checks.map(c => `${c.ok ? '✅' : '⚠️'} ${esc(c.t)} (${esc(String(c.v))})`).join('<br>')}</p>
     <p><b>Verbesserungstipps:</b><br>${E.tips.map((t,i) => `${i + 1}. ${t.head ? esc(t.head) + ': ' : ''}${esc(t.txt)}`).join('<br>') || '–'}</p>
     <p><b>Das möchte ich ändern – und warum:</b></p><div class="lines"><div></div><div></div><div></div></div></div>`;
   return h;
 }
+
+
+/* =====================================================================
+   ZUFALLSWOCHE
+   gesund: Bausteine so kombiniert, dass Tagesziele und Wochen-Checks erfüllt sind
+   (mehrere Versuche, die beste Woche wird genommen); zufällig: alles ohne Regeln.
+   ===================================================================== */
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { const b = a.slice(); for(let i = b.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const ALLFOOD = () => CATS.flatMap(c => c.items);
+const food = n => ALLFOOD().find(i => i.n === n) || RECIPES.find(r => r.n === n || r.id === n);
+const pool = names => names.map(food).filter(Boolean);
+const HEALTHY = {
+  frG: ['Haferflocken','Müsli ohne Zucker','Vollkornbrot (1 Scheibe)','Vollkornbrötchen','Knäckebrot (2 Scheiben)'],
+  frM: ['Milch (1 Glas)','Naturjoghurt','Skyr','Quark','Kefir (1 Glas)','Griechischer Joghurt','Sojadrink mit Calcium (1 Glas)'],
+  obst: ['Apfel','Banane','Birne','Erdbeeren','Weintrauben','Orange','Mandarinen','Kiwi','Heidelbeeren','Ananas','Mango','Himbeeren','Pfirsich / Nektarine','Kirschen','Pflaumen'],
+  paB: ['Käsebrot (Vollkorn)','Brot mit Frischkäse und Gurke'],
+  roh: ['Möhre','Paprika','Gurke','Kohlrabi','Radieschen','Rohkost-Sticks','Tomate'],
+  snN: ['Nüsse (kleine Handvoll)','Kerne / Samen'],
+  abG: ['Vollkornbrot (1 Scheibe)','Vollkornbrötchen','Knäckebrot (2 Scheiben)'],
+  abV: ['Salat','Tomatensalat','Gurkensalat','Radieschen','Paprika','Rohkost-Sticks','Krautsalat'],
+  fisch: ['r08','w13','Fischfilet mit Kartoffeln und Gemüse'],
+  hue: ['r05','r09','w04','w06','w07','w12','Linseneintopf'],
+  ei: ['w08','w10','Spinat mit Kartoffeln und Ei'],
+  fleisch: ['r12','w14','Hähnchen-Curry mit Reis','Frikadelle mit Kartoffeln und Gemüse'],
+  extra: ['Kuchen','Eis','Schokolade','Kekse']
+};
+function healthyWeek(title){
+  const pl = newPlan(title);
+  // Mittagessen: 1–2× Fisch, 2–3× Hülsenfrüchte, 1–2× Ei, höchstens 2× Fleisch
+  const nf = 1 + (Math.random() < .5 ? 1 : 0), nh = 2 + (Math.random() < .5 ? 1 : 0), nfl = Math.random() < .5 ? 1 : 2;
+  let lunch = [...shuffle(HEALTHY.fisch).slice(0, nf), ...shuffle(HEALTHY.hue).slice(0, nh), ...shuffle(HEALTHY.fleisch).slice(0, nfl)];
+  const eier = shuffle(HEALTHY.ei); while(lunch.length < 7) lunch.push(eier[(lunch.length) % eier.length]);
+  lunch = shuffle(lunch).map(food);
+  const extraDays = shuffle([4,5,6]).slice(0, 1 + (Math.random() < .5 ? 1 : 0));
+  pl.days.forEach((d, i) => {
+    d.drinks = 6 + Math.floor(Math.random() * 3);
+    const add = (m, it) => { if(it) d.meals[m].push(snap(it)); };
+    add('fr', rnd(pool(HEALTHY.frG))); add('fr', rnd(pool(HEALTHY.frM))); add('fr', rnd(pool(HEALTHY.obst)));
+    add('pa', rnd(pool(HEALTHY.paB))); add('pa', rnd(pool(HEALTHY.roh)));
+    add('mi', lunch[i]);
+    if((lunch[i].g.gemuese || 0) < 2) add('mi', rnd(pool(['Salat','Gurkensalat','Tomatensalat','Brokkoli','Grüne Bohnen'])));
+    add('sn', rnd(pool(HEALTHY.obst))); add('sn', rnd(pool(HEALTHY.snN)));
+    if(extraDays.includes(i)) add('sn', rnd(pool(HEALTHY.extra)));
+    add('ab', rnd(pool(HEALTHY.abG)));
+    if((lunch[i].g.getreide || 0) < 2) add('ab', rnd(pool(HEALTHY.abG)));
+    add('ab', rnd(pool(['Frischkäse','Hüttenkäse','Käse (1–2 Scheiben)'])));
+    add('ab', rnd(pool(HEALTHY.abV)));
+  });
+  return pl;
+}
+function randomWeek(title){
+  const pl = newPlan(title), all = ALLFOOD().concat(RECIPES);
+  const cnt = {fr:[0,3], pa:[0,3], mi:[1,3], sn:[0,3], ab:[1,3]};
+  pl.days.forEach(d => {
+    d.drinks = 1 + Math.floor(Math.random() * 10);
+    MEALS.forEach(m => { const [a,b] = cnt[m.id]; const k = a + Math.floor(Math.random() * (b - a + 1)); for(let j = 0; j < k; j++) d.meals[m.id].push(snap(rnd(all))); });
+  });
+  return pl;
+}
+const snap = src => { const en = {n:src.n, e:src.e, g:Object.assign({}, src.g), k:(src.k || []).slice()}; if(typeof src.kc === 'number') en.kc = src.kc; return en; };
 
 /* =====================================================================
    5. AKTIONEN
@@ -942,8 +1175,9 @@ const ACT = {
   day:(d) => { S.day = +d.v; },
   drink:(d) => { const day = plan().days[S.day]; day.drinks = clampInt(day.drinks + (+d.v), 0, 15); save(); },
   open:(d) => { UI.sheet = {meal:d.m}; if(UI.cat === 'eigen') UI.custom = null; },
-  close:() => { UI.sheet = null; },
-  cat:(d) => { UI.cat = d.v; },
+  close:() => { UI.sheet = null; UI.q = ''; },
+  cat:(d) => { UI.cat = d.v; UI.q = ''; },
+  custfromq:() => { UI.custom = {n:(UI.q || '').trim().slice(0,40), grp:'gemuese'}; UI.cat = 'eigen'; UI.q = ''; },
   rm:(d) => { const arr = plan().days[S.day].meals[d.m]; const it = arr.splice(+d.j, 1)[0]; save(); if(it) toast(it.n + ' entfernt'); },
   addfood:(d) => { const it = CATS.find(c => c.id === d.c).items[+d.i]; if(addEntry(S.active, S.day, UI.sheet.meal, it)) toast('＋ ' + it.n); },
   addrec:(d) => { const r = findRecipe(d.v); if(r && addEntry(S.active, S.day, UI.sheet.meal, r)) toast('＋ ' + r.n); },
@@ -954,6 +1188,12 @@ const ACT = {
     if(addEntry(S.active, S.day, UI.sheet.meal, {n, e:GMAP[c.grp].e, g:{[c.grp]:1}, k:[]})) toast('＋ ' + n);
     UI.custom = {n:'', grp:c.grp};
   },
+  randHealthy:(d, b) => { if(!confirmTap('randH', b, 'Plan wird ersetzt – nochmal tippen')) return 'keep';
+    let best = null, bestE = null;
+    for(let t = 0; t < 40; t++){ const pl = healthyWeek('Gesunde Zufallswoche'); const E = evaluate(pl); if(!best || E.pts > bestE.pts){ best = pl; bestE = E; } if(E.stars === 5) break; }
+    S.plans[S.active] = best; save(); toast('Gesunde Zufallswoche: ' + '★'.repeat(bestE.stars) + '☆'.repeat(5 - bestE.stars)); },
+  randAll:(d, b) => { if(!confirmTap('randA', b, 'Plan wird ersetzt – nochmal tippen')) return 'keep';
+    S.plans[S.active] = randomWeek('Zufallswoche'); save(); const E = evaluate(plan()); toast('Zufallswoche: ' + '★'.repeat(E.stars) + '☆'.repeat(5 - E.stars) + ' – was würdest du ändern?'); },
   copyday:() => { const to = (S.day + 1) % 7; plan().days[to] = JSON.parse(JSON.stringify(plan().days[S.day])); save(); toast(DAYS[S.day] + ' → ' + DAYS[to] + ' kopiert'); S.day = to; },
   clearday:(d, b) => { if(!confirmTap('clearday', b)) return 'keep'; plan().days[S.day] = newDay(); save(); toast('Tag geleert'); },
   clearplan:(d, b) => { if(!confirmTap('clearplan', b)) return 'keep'; const t = plan().title; S.plans[S.active] = newPlan(t); save(); toast('Plan geleert'); },
@@ -970,6 +1210,9 @@ const ACT = {
   rplan:(d) => { const r = findRecipe(d.v); const t = UI.pick; if(r && addEntry(t.plan, t.day, t.meal, r)) toast(r.n + ' → ' + DAYS[t.day] + ', ' + MEALS.find(m => m.id === t.meal).n); },
   rcopy:(d) => { const r = findRecipe(d.v); if(!r) return 'keep';
     copyText(`${r.e} ${r.n} (für ${r.p} ${r.p === 1 ? 'Person' : 'Personen'}${r.min ? ', ' + r.min + ' min' : ''})\n\nZutaten:\n${r.z.map(x => '- ' + x).join('\n')}\n\nZubereitung:\n${r.s.map((x,i) => (i + 1) + '. ' + x).join('\n')}\n\nPyramiden-Portionen pro Person: ${gText(r.g)}`); return 'keep'; },
+  radapt:(d) => { const r = findRecipe(d.v); if(!r) return 'keep';
+    const c = JSON.parse(JSON.stringify(r)); c.id = null; c.own = true; c.from = r.n; c.n = (r.n + ' (meine Version)').slice(0,60);
+    UI.rEdit = c; UI.rView = null; window.scrollTo(0,0); },
   rnew:() => { UI.rEdit = {id:null, n:'', e:'🍽️', meal:[], veg:false, min:0, p:1, z:[], s:[], g:{}, k:[]}; window.scrollTo(0,0); },
   redit:(d) => { const r = S.own.find(o => o.id === d.v); if(r) UI.rEdit = JSON.parse(JSON.stringify(r)); },
   rdel:(d, b) => { if(!confirmTap('rdel' + d.v, b)) return 'keep'; S.own = S.own.filter(o => o.id !== d.v); UI.rView = null; save(); toast('Rezept gelöscht'); },
@@ -977,6 +1220,7 @@ const ACT = {
   femo:(d) => { UI.rEdit.e = d.v; },
   fmeal:(d) => { const m = UI.rEdit.meal; const i = m.indexOf(d.v); i >= 0 ? m.splice(i,1) : m.push(d.v); },
   fveg:() => { UI.rEdit.veg = !UI.rEdit.veg; },
+  fku:(d) => { UI.rEdit.ku = UI.rEdit.ku === d.v ? '' : d.v; },
   fk:(d) => { const k = UI.rEdit.k; const i = k.indexOf(d.v); i >= 0 ? k.splice(i,1) : k.push(d.v); },
   fg:(d) => { const g = UI.rEdit.g; g[d.k] = clampInt((g[d.k] || 0) + (+d.v), 0, 9); if(!g[d.k]) delete g[d.k]; },
   fsave:() => {
@@ -1003,6 +1247,8 @@ document.addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.in; if(!k) return;
   const v = e.target.value;
   if(k === 'title'){ plan().title = v.slice(0,40); save(); document.querySelectorAll('.seg button[data-a=plan]')[S.active].textContent = v || 'Plan'; }
+  else if(k === 'psearch'){ UI.q = v; const b = document.querySelector('.sheet-body'); if(b){ b.innerHTML = sheetBody(); b.scrollTop = 0; }
+    document.querySelectorAll('.cats button').forEach(x => x.setAttribute('aria-pressed', String(!v.trim() && x.dataset.v === UI.cat))); }
   else if(k === 'rsearch'){ UI.rSearch = v; const g = document.getElementById('rgrid'); if(g) g.innerHTML = recipeCards(); }
   else if(k === 'cname'){ UI.custom.n = v; }
   else if(k.startsWith('f.')){
