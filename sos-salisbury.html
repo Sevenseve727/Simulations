@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SOS Salisbury – Rettet die Mannschaft!</title>
+<style>
+  :root{
+    --navy:#14324a; --navy2:#1d4766; --sea:#2b6f8f; --paper:#f6eedb; --paper2:#efe3c6; --ink:#2b2116;
+    --brass:#b8862b; --ok:#2e7d32; --bad:#b23b2e; --muted:#6f6354; --line:#d8c7a0;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; background:var(--navy); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:18px; line-height:1.45}
+  body{min-height:100vh; background:radial-gradient(circle at 20% 0%, #24577a 0%, var(--navy) 55%) fixed}
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; color:#f3e7c9}
+  header h1{font-size:1.15rem; margin:0; letter-spacing:.02em}
+  .codebar{display:flex; gap:6px; align-items:center}
+  .slot{width:34px; height:40px; border-radius:8px; border:2px solid var(--brass); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.2rem; color:#f3e7c9; background:rgba(0,0,0,.2)}
+  .slot.filled{background:var(--brass); color:var(--navy)}
+  main{max-width:980px; margin:0 auto; padding:8px 14px 40px}
+  .card{background:var(--paper); border-radius:16px; padding:20px 22px; box-shadow:0 8px 24px rgba(0,0,0,.25); margin-bottom:16px; border:1px solid var(--line)}
+  .card h2{margin:0 0 8px; font-size:1.35rem; color:var(--navy)}
+  .card h3{margin:14px 0 6px; font-size:1.05rem; color:var(--navy2)}
+  p{margin:6px 0 10px}
+  .muted{color:var(--muted); font-size:.9rem}
+  button{font:inherit; border:none; border-radius:12px; padding:12px 18px; min-height:48px; cursor:pointer; background:var(--navy2); color:#fff; font-weight:600; touch-action:manipulation}
+  button:active{transform:scale(.97)}
+  button.sec{background:var(--paper2); color:var(--navy); border:1px solid var(--line)}
+  button.brass{background:var(--brass); color:var(--navy)}
+  button:disabled{opacity:.45}
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px}
+  .station{background:var(--paper); border-radius:16px; padding:16px; border:2px solid var(--line); display:flex; flex-direction:column; gap:8px; min-height:170px}
+  .station.done{border-color:var(--ok); background:#eef5e6}
+  .station .num{font-size:.85rem; font-weight:700; color:var(--brass); text-transform:uppercase; letter-spacing:.06em}
+  .station h3{margin:0; color:var(--navy)}
+  .station .go{margin-top:auto}
+  .badge{display:inline-block; padding:2px 10px; border-radius:20px; font-size:.85rem; font-weight:700; background:var(--ok); color:#fff}
+  .story{background:linear-gradient(180deg,var(--paper),var(--paper2)); font-size:1.02rem}
+  table{border-collapse:collapse; width:100%; margin:8px 0 12px; background:#fffaf0}
+  th,td{border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top}
+  th{background:var(--paper2)}
+  .q{margin:14px 0; padding:12px 14px; background:#fffaf0; border:1px solid var(--line); border-radius:12px}
+  .q .opts{display:flex; flex-direction:column; gap:8px; margin-top:8px}
+  .opt{background:#fff; color:var(--ink); border:2px solid var(--line); text-align:left; font-weight:500}
+  .opt.sel{border-color:var(--navy2); background:#e6eef5}
+  .opt.right{border-color:var(--ok); background:#e3f1e0}
+  .opt.wrong{border-color:var(--bad); background:#f8e1dd}
+  .fb{margin-top:10px; padding:10px 14px; border-radius:10px; font-weight:600; display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#e3f1e0; color:var(--ok)} .fb.no{background:#f8e1dd; color:var(--bad)}
+  .digit{display:none; margin-top:14px; padding:16px; border-radius:14px; background:var(--navy); color:#f3e7c9; text-align:center}
+  .digit.show{display:block}
+  .digit b{display:block; font-size:2.6rem; color:var(--brass); line-height:1.1}
+  .match{display:grid; gap:10px}
+  .mrow{background:#fffaf0; border:1px solid var(--line); border-radius:12px; padding:10px 12px}
+  .vbtns{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap}
+  .vb{width:56px; min-height:48px; padding:0; background:#fff; color:var(--navy); border:2px solid var(--line); font-size:1.1rem}
+  .vb.sel{background:var(--navy2); color:#fff; border-color:var(--navy2)}
+  .mrow.right{border-color:var(--ok); background:#eef5e6} .mrow.wrong{border-color:var(--bad); background:#fbecea}
+  input[type=number], input[type=text]{font:inherit; padding:10px 12px; border-radius:10px; border:2px solid var(--line); width:110px; min-height:48px; background:#fff}
+  input.wide{width:100%; max-width:340px}
+  .lab{display:grid; grid-template-columns: 220px 1fr; gap:18px; align-items:start}
+  @media (max-width:700px){ .lab{grid-template-columns:1fr} }
+  .tubebox{display:flex; flex-direction:column; align-items:center; gap:10px; background:#fffaf0; border:1px solid var(--line); border-radius:14px; padding:12px}
+  .counter{font-size:1.5rem; font-weight:800; color:var(--navy)}
+  .samples{display:flex; flex-wrap:wrap; gap:8px}
+  .samples button{background:#fff; color:var(--navy); border:2px solid var(--line)}
+  .samples button.sel{border-color:var(--navy2); background:#e6eef5}
+  .foods{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px}
+  .food{background:#fff; color:var(--ink); border:2px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 8px; font-weight:600}
+  .food .em{font-size:2rem}
+  .food.sel{border-color:var(--navy2); background:#e6eef5}
+  .food .tags{font-size:.75rem; color:var(--muted); font-weight:500; min-height:1em}
+  .tf{display:flex; gap:8px; margin-top:8px}
+  .tf button{flex:1; background:#fff; color:var(--navy); border:2px solid var(--line)}
+  .tf button.sel{background:var(--navy2); color:#fff}
+  .lock{display:flex; gap:10px; justify-content:center; margin:14px 0}
+  .lock input{width:58px; height:68px; text-align:center; font-size:2rem; font-weight:800; padding:0}
+  .cert{text-align:center; border:6px double var(--brass); background:var(--paper)}
+  .cert h2{font-size:1.7rem}
+  .hint{display:none; background:#fff4cc; border:1px solid #e8d48a; border-radius:10px; padding:10px 12px; margin-top:8px; font-size:.95rem}
+  .hint.show{display:block}
+  .hidden{display:none !important}
+  footer{color:#9fb6c8; text-align:center; font-size:.8rem; padding:10px}
+  footer button{background:transparent; color:#9fb6c8; border:1px solid #4d6a80; min-height:36px; padding:6px 12px; font-size:.8rem}
+  @keyframes drop { 0%{transform:translateY(-30px); opacity:1} 100%{transform:translateY(60px); opacity:0} }
+  .dropanim{animation:drop .45s ease-in}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚓ SOS Salisbury</h1>
+  <div class="codebar" aria-label="Gesammelte Code-Ziffern">
+    <span style="color:#cbd8e2;font-size:.85rem;margin-right:4px">Code:</span>
+    <div class="slot" id="slot1">?</div><div class="slot" id="slot2">?</div><div class="slot" id="slot3">?</div><div class="slot" id="slot4">?</div><div class="slot" id="slot5">?</div>
+  </div>
+</header>
+<main id="app"></main>
+<footer>Lernumgebung Biologie Klasse 7 · Vitamine &amp; Mineralstoffe · <button id="resetBtn">Neu starten</button></footer>
+
+<script>
+(function(){
+"use strict";
+// ---------- Zustand ----------
+const KEY = 'sos-salisbury-v1';
+const DIGITS = {1:5, 2:3, 3:4, 4:2, 5:3};
+let state = { started:false, name:'', done:{}, t0:null, finished:false, t1:null };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') state = Object.assign(state, s); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+const app = document.getElementById('app');
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function updateSlots(){ for (let i=1;i<=5;i++){ const s=document.getElementById('slot'+i); if (state.done[i]) { s.textContent = DIGITS[i]; s.classList.add('filled'); } else { s.textContent='?'; s.classList.remove('filled'); } } }
+function finishStation(n, box){
+  state.done[n] = true; save(); updateSlots();
+  box.classList.add('show');
+  box.innerHTML = `Station ${n} geschafft! Deine Code-Ziffer:<b>${DIGITS[n]}</b><div class="row" style="justify-content:center;margin-top:10px"><button class="brass" data-back>Zurück zum Schiffsdeck</button></div>`;
+  box.querySelector('[data-back]').onclick = showMap;
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function fb(node, ok, text){ node.className = 'fb show ' + (ok ? 'ok' : 'no'); node.textContent = text; }
+function backBtn(){ const b = el('<button class="sec">← Schiffsdeck</button>'); b.onclick = showMap; return b; }
+function hintBox(text){ const w = el(`<div><button class="sec" style="min-height:40px;padding:8px 14px">💡 Tipp</button><div class="hint">${text}</div></div>`); w.querySelector('button').onclick = () => w.querySelector('.hint').classList.toggle('show'); return w; }
+
+// MC-Helfer: qs = [{q, opts:[...], a:index}]
+function mcBlock(qs, onAllRight){
+  const wrap = el('<div></div>');
+  const sel = qs.map(() => -1);
+  qs.forEach((q, qi) => {
+    const qd = el(`<div class="q"><b>${qi+1}. ${q.q}</b><div class="opts"></div></div>`);
+    q.opts.forEach((o, oi) => {
+      const b = el(`<button class="opt">${o}</button>`);
+      b.onclick = () => { sel[qi] = oi; qd.querySelectorAll('.opt').forEach((x,k)=>{ x.classList.toggle('sel', k===oi); x.classList.remove('right','wrong'); }); };
+      qd.querySelector('.opts').appendChild(b);
+    });
+    wrap.appendChild(qd);
+  });
+  const check = el('<button>Antworten prüfen</button>'); const f = el('<div class="fb"></div>');
+  check.onclick = () => {
+    let right = 0;
+    qs.forEach((q, qi) => { const btns = wrap.querySelectorAll('.q')[qi].querySelectorAll('.opt'); btns.forEach(x=>x.classList.remove('right','wrong')); if (sel[qi] < 0) return; if (sel[qi] === q.a) { right++; btns[sel[qi]].classList.add('right'); } else btns[sel[qi]].classList.add('wrong'); });
+    if (right === qs.length) { fb(f, true, 'Alles richtig!'); check.disabled = true; onAllRight(); }
+    else fb(f, false, `${right} von ${qs.length} richtig. Überprüfe die rot markierten oder offenen Fragen.`);
+  };
+  wrap.appendChild(check); wrap.appendChild(f);
+  return wrap;
+}
+
+// ---------- Start ----------
+function showStart(){
+  app.innerHTML = '';
+  const c = el(`<div class="card story">
+    <h2>Mai 1747 – an Bord der HMS Salisbury</h2>
+    <p>Seit acht Wochen ist das Schiff auf See. Viele Matrosen sind schwach, ihr Zahnfleisch blutet, Zähne wackeln, alte Wunden reißen wieder auf. Die Mannschaft hat <b>Skorbut</b>.</p>
+    <p>Du bist Gehilfin oder Gehilfe von Schiffsarzt <b>James Lind</b>. Die rettende Medizin liegt in einer verschlossenen Kiste. Das Zahlenschloss hat <b>fünf Ziffern</b>. Jede Ziffer bekommst du, wenn du eine der fünf Stationen an Bord löst. Die Reihenfolge ist egal.</p>
+    <p class="muted">Arbeitet zu zweit. Nutzt euer Wissen aus AB 1–5. Euer Fortschritt bleibt auf diesem Gerät gespeichert.</p>
+    <div class="row" style="margin-top:12px"><input type="text" class="wide" id="nm" placeholder="Eure Vornamen (für die Urkunde)" maxlength="40"><button class="brass" id="go">An Bord gehen</button></div>
+  </div>`);
+  app.appendChild(c);
+  c.querySelector('#nm').value = state.name || '';
+  c.querySelector('#go').onclick = () => { state.name = c.querySelector('#nm').value.trim(); state.started = true; if (!state.t0) state.t0 = Date.now(); save(); showMap(); };
+}
+
+// ---------- Karte ----------
+const STATIONS = [
+  {n:1, t:'Linds Versuch', d:'Wertet den berühmten Versuch mit den zwölf Matrosen aus.', ic:'📜'},
+  {n:2, t:'Vitamin-Detektiv', d:'Fünf Kranke, fünf Vitamine: Wer braucht was?', ic:'🩺'},
+  {n:3, t:'Virtuelles Labor', d:'Weist Vitamin C in den Vorräten des Schiffs nach.', ic:'🧪'},
+  {n:4, t:'Die Kombüse', d:'Packt den Proviant für die nächste lange Reise.', ic:'🍲'},
+  {n:5, t:'Seemannsgarn?', d:'Wahr oder falsch? Prüft, was die Matrosen erzählen.', ic:'🧭'},
+];
+function showMap(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const head = el(`<div class="card"><h2>Schiffsdeck</h2><p>Wählt eine Station. Gelöste Stationen sind grün. Habt ihr alle fünf Ziffern, öffnet die Medizinkiste.</p></div>`);
+  app.appendChild(head);
+  const g = el('<div class="grid"></div>');
+  STATIONS.forEach(s => {
+    const done = !!state.done[s.n];
+    const card = el(`<div class="station ${done?'done':''}"><div class="num">Station ${s.n}</div><h3>${s.ic} ${s.t}</h3><div>${s.d}</div>${done?'<div><span class="badge">gelöst · Ziffer '+DIGITS[s.n]+'</span></div>':''}<button class="go ${done?'sec':''}">${done?'Nochmal ansehen':'Station öffnen'}</button></div>`);
+    card.querySelector('button').onclick = () => STATION_FN[s.n]();
+    g.appendChild(card);
+  });
+  app.appendChild(g);
+  const all = [1,2,3,4,5].every(i => state.done[i]);
+  const lock = el(`<div class="card" style="margin-top:16px;text-align:center"><h2>🔒 Die Medizinkiste</h2><p>${all ? 'Ihr habt alle Ziffern. Gebt den Code ein!' : 'Ihr braucht noch weitere Ziffern. Ihr könnt aber schon probieren.'}</p><button class="brass">Zum Zahlenschloss</button></div>`);
+  lock.querySelector('button').onclick = showLock;
+  app.appendChild(lock);
+}
+
+// ---------- Station 1 ----------
+function st1(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const c = el(`<div class="card"><div class="row" style="justify-content:space-between"><h2>📜 Station 1: Linds Versuch</h2></div>
+    <p>Lind wählte <b>zwölf</b> Matrosen mit Skorbut aus. Alle bekamen das gleiche Grundessen (Haferbrei, Zwieback, Brühe). Je <b>zwei</b> Matrosen erhielten zusätzlich ein anderes Mittel. Das geschah nach sechs Tagen:</p>
+    <table><tr><th>Gruppe</th><th>Zusätzliches Mittel</th><th>Zustand nach 6 Tagen</th></tr>
+      <tr><td>1</td><td>Apfelwein</td><td>etwas besser</td></tr>
+      <tr><td>2</td><td>verdünnte Schwefelsäure</td><td>keine Besserung</td></tr>
+      <tr><td>3</td><td>Essig</td><td>keine Besserung</td></tr>
+      <tr><td>4</td><td>Meerwasser</td><td>keine Besserung</td></tr>
+      <tr><td>5</td><td>2 Orangen und 1 Zitrone pro Tag</td><td>fast gesund, einer kann wieder arbeiten</td></tr>
+      <tr><td>6</td><td>Paste aus Gewürzen</td><td>keine Besserung</td></tr></table>
+    <div id="mc"></div><div class="digit" id="dg"></div>
+  </div>`);
+  c.prepend(backBtn());
+  c.querySelector('#mc').appendChild(mcBlock([
+    {q:'Welche Gruppe erholte sich am besten?', opts:['Gruppe 1 (Apfelwein)','Gruppe 4 (Meerwasser)','Gruppe 5 (Orangen und Zitrone)','Gruppe 6 (Gewürzpaste)'], a:2},
+    {q:'Warum bekamen alle zwölf Matrosen sonst das gleiche Essen?', opts:['Damit der Koch weniger Arbeit hatte.','Damit man sicher sein kann, dass ein Unterschied nur vom zusätzlichen Mittel kommt.','Weil die Matrosen sich beschwert hätten.'], a:1},
+    {q:'Warum testete Lind jedes Mittel an zwei Matrosen und nicht nur an einem?', opts:['Damit ein Ergebnis nicht nur Zufall ist.','Weil zwei Matrosen mehr essen.','Damit niemand allein in der Krankenstation liegt.'], a:0},
+  ], () => finishStation(1, c.querySelector('#dg'))));
+  c.querySelector('#mc').appendChild(hintBox('Die Ziffer für das Zahlenschloss ist die Nummer der erfolgreichsten Gruppe.'));
+  app.appendChild(c);
+}
+
+// ---------- Station 2 ----------
+function st2(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const pats = [
+    {t:'Matrose Tom: Das Zahnfleisch blutet, die Zähne wackeln.', a:'C'},
+    {t:'Schiffsjunge Ben (10 Jahre): weiche Knochen, verbogene Beine.', a:'D'},
+    {t:'Ausguck Jack: sieht in der Dämmerung fast nichts mehr.', a:'A'},
+    {t:'Koch Will: Eine kleine Schnittwunde hört nicht auf zu bluten.', a:'K'},
+    {t:'Bootsmann Sam: immer müde, Kribbeln in Händen und Füßen.', a:'B'},
+  ];
+  const sel = pats.map(() => null);
+  const c = el(`<div class="card"><h2>🩺 Station 2: Vitamin-Detektiv</h2><p>Ordnet jedem Kranken das Vitamin zu, das ihm fehlt. Tippt auf den passenden Buchstaben.</p><div class="match" id="m"></div><div class="row" style="margin-top:12px"><button id="chk">Zuordnung prüfen</button></div><div class="fb" id="f"></div><div id="p2" class="hidden"></div><div class="digit" id="dg"></div></div>`);
+  c.prepend(backBtn());
+  pats.forEach((p, i) => {
+    const r = el(`<div class="mrow"><div>${p.t}</div><div class="vbtns"></div></div>`);
+    ['A','B','C','D','K'].forEach(v => { const b = el(`<button class="vb">${v}</button>`); b.onclick = () => { sel[i] = v; r.querySelectorAll('.vb').forEach(x => x.classList.toggle('sel', x.textContent === v)); r.classList.remove('right','wrong'); }; r.querySelector('.vbtns').appendChild(b); });
+    c.querySelector('#m').appendChild(r);
+  });
+  c.querySelector('#m').after(hintBox('Seht in den Vitamin-Steckbriefen auf AB 1 nach: Zeile „Mangel“.'));
+  c.querySelector('#chk').onclick = () => {
+    let ok = 0; c.querySelectorAll('.mrow').forEach((r, i) => { r.classList.remove('right','wrong'); if (!sel[i]) return; if (sel[i] === pats[i].a) { ok++; r.classList.add('right'); } else r.classList.add('wrong'); });
+    if (ok === pats.length) {
+      fb(c.querySelector('#f'), true, 'Diagnose korrekt! Noch eine Frage:');
+      const p2 = c.querySelector('#p2'); p2.classList.remove('hidden');
+      p2.innerHTML = `<div class="q"><b>Wie viele dieser fünf Vitamine (A, B, C, D, K) sind fettlöslich?</b><div class="row" style="margin-top:8px"><input type="number" id="n2" inputmode="numeric" min="0" max="5"><button id="c2">Prüfen</button></div><div class="fb" id="f2"></div></div>`;
+      p2.querySelector('#c2').onclick = () => { const v = parseInt(p2.querySelector('#n2').value, 10); if (v === 3) { fb(p2.querySelector('#f2'), true, 'Richtig: A, D und K. (E wäre auch fettlöslich.)'); p2.querySelector('#c2').disabled = true; finishStation(2, c.querySelector('#dg')); } else fb(p2.querySelector('#f2'), false, 'Noch nicht. Welche Vitamine speichert der Körper im Fett und in der Leber?'); };
+    } else fb(c.querySelector('#f'), false, `${ok} von 5 Diagnosen stimmen. Prüft die markierten Zeilen.`);
+  };
+  app.appendChild(c);
+}
+
+// ---------- Station 3: virtuelles Labor ----------
+const SAMPLES = [
+  {id:'fz', name:'Zitronensaft, frisch', end:24, col:[246,232,150]},
+  {id:'ez', name:'Zitronensaft, lange eingekocht', end:6, col:[214,170,90]},
+  {id:'aw', name:'Apfelwein', end:3, col:[232,196,110]},
+  {id:'mw', name:'Meerwasser', end:1, col:[214,230,236]},
+];
+const BLUE = [52,40,110];
+function st3(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  let cur = null, drops = 0;
+  const c = el(`<div class="card"><h2>🧪 Station 3: Virtuelles Labor</h2>
+    <p>Prüft vier Vorräte des Schiffs auf Vitamin C. Jede Probe enthält 2 ml Flüssigkeit und etwas Stärke. Tropft Iod-Lösung zu, bis die Farbe <b>dunkel blau-violett</b> bleibt.</p>
+    <p class="muted">Erinnerung: Je mehr Tropfen ihr bis zum Farbumschlag braucht, desto mehr Vitamin C ist in der Probe.</p>
+    <div class="samples" id="smp"></div>
+    <div class="lab" style="margin-top:14px">
+      <div class="tubebox">
+        <svg id="tube" width="120" height="230" viewBox="0 0 120 230" aria-label="Reagenzglas">
+          <g id="dropg"><ellipse id="drop" cx="60" cy="18" rx="5" ry="7" fill="#7a4a1e" opacity="0"/></g>
+          <rect x="40" y="30" width="40" height="170" rx="4" fill="#ffffff" stroke="#8aa" stroke-width="3"/>
+          <path id="liq" d="M43 120 L77 120 L77 196 Q60 214 43 196 Z" fill="#eee"/>
+          <path d="M40 30 L40 196 Q60 224 80 196 L80 30" fill="none" stroke="#7d9aa8" stroke-width="3"/>
+          <rect x="47" y="40" width="6" height="140" rx="3" fill="#fff" opacity=".55"/>
+        </svg>
+        <div class="counter"><span id="cnt">0</span> Tropfen</div>
+        <div class="row" style="justify-content:center"><button id="dropBtn" disabled>💧 1 Tropfen Iod</button><button class="sec" id="rst" disabled>Neu</button></div>
+        <div class="muted" id="cur">Wählt zuerst eine Probe.</div>
+      </div>
+      <div>
+        <h3>Messprotokoll</h3>
+        <table><tr><th>Probe</th><th>Tropfen bis zum Farbumschlag</th></tr>
+          ${SAMPLES.map(s => `<tr><td>${s.name}</td><td><input type="number" inputmode="numeric" data-s="${s.id}" min="0" max="99"></td></tr>`).join('')}
+        </table>
+        <button id="chk">Protokoll prüfen</button><div class="fb" id="f"></div>
+        <div id="p3" class="hidden"></div>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:10px">Hinweis: Das ist ein Modell. Wie viele Tropfen man im echten Labor braucht, hängt davon ab, wie stark die Iod-Lösung ist.</p>
+    <div class="digit" id="dg"></div></div>`);
+  c.prepend(backBtn());
+  const liq = c.querySelector('#liq'), cnt = c.querySelector('#cnt'), dropBtn = c.querySelector('#dropBtn'), rst = c.querySelector('#rst'), drop = c.querySelector('#drop');
+  const rgb = a => `rgb(${a.map(Math.round).join(',')})`;
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  function paint(flash){
+    if (!cur) { liq.setAttribute('fill', '#eee'); return; }
+    if (drops >= cur.end) liq.setAttribute('fill', rgb(mix(cur.col, BLUE, Math.min(1, 0.75 + (drops - cur.end) * 0.08))));
+    else { liq.setAttribute('fill', rgb(flash ? mix(cur.col, [150,110,60], .45) : cur.col)); if (flash) setTimeout(() => paint(false), 380); }
+  }
+  SAMPLES.forEach(s => { const b = el(`<button>${s.name}</button>`); b.onclick = () => { cur = s; drops = 0; cnt.textContent = '0'; c.querySelectorAll('#smp button').forEach(x => x.classList.toggle('sel', x === b)); c.querySelector('#cur').textContent = 'Probe: ' + s.name; dropBtn.disabled = false; rst.disabled = false; paint(false); }; c.querySelector('#smp').appendChild(b); });
+  dropBtn.onclick = () => {
+    drops++; cnt.textContent = drops;
+    drop.setAttribute('opacity', '1'); drop.classList.remove('dropanim'); void drop.getBoundingClientRect(); drop.classList.add('dropanim');
+    setTimeout(() => { drop.setAttribute('opacity', '0'); paint(true); }, 400);
+  };
+  rst.onclick = () => { drops = 0; cnt.textContent = '0'; paint(false); };
+  c.querySelector('#smp').after(hintBox('Zählt genau: Gesucht ist der Tropfen, bei dem die Probe zum ersten Mal dunkel bleibt. Habt ihr zu weit getropft, drückt „Neu“.'));
+  c.querySelector('#chk').onclick = () => {
+    let ok = 0; c.querySelectorAll('input[data-s]').forEach(inp => { const s = SAMPLES.find(x => x.id === inp.dataset.s); const v = parseInt(inp.value, 10); const good = v === s.end; inp.style.borderColor = isNaN(v) ? '' : (good ? 'var(--ok)' : 'var(--bad)'); if (good) ok++; });
+    if (ok === SAMPLES.length) {
+      fb(c.querySelector('#f'), true, 'Sauber gemessen!');
+      const p3 = c.querySelector('#p3'); p3.classList.remove('hidden');
+      p3.innerHTML = `<div class="q"><b>Wie viel Mal mehr Vitamin C steckt im frischen Zitronensaft als im eingekochten?</b><div class="row" style="margin-top:8px"><input type="number" id="n3" inputmode="numeric"><span>-mal so viel</span><button id="c3">Prüfen</button></div><div class="fb" id="f3"></div></div>`;
+      p3.querySelector('#c3').onclick = () => { const v = parseFloat(String(p3.querySelector('#n3').value).replace(',', '.')); if (v === 4) { fb(p3.querySelector('#f3'), true, 'Genau: 24 : 6 = 4. Langes Kochen zerstört Vitamin C. Deshalb half eingekochter Saft kaum gegen Skorbut.'); p3.querySelector('#c3').disabled = true; finishStation(3, c.querySelector('#dg')); } else fb(p3.querySelector('#f3'), false, 'Noch nicht. Teilt die Tropfenzahl des frischen Safts durch die des eingekochten.'); };
+    } else fb(c.querySelector('#f'), false, `${ok} von 4 Werten stimmen. Messt die rot markierten Proben noch einmal.`);
+  };
+  app.appendChild(c);
+}
+
+// ---------- Station 4: Kombüse ----------
+const FOODS = [
+  {id:'sk', n:'Sauerkraut', e:'🥬', keep:true, nut:['Vitamin C']},
+  {id:'zi', n:'Zitronen', e:'🍋', keep:true, nut:['Vitamin C']},
+  {id:'he', n:'Salzhering', e:'🐟', keep:true, nut:['Vitamin D','Iod']},
+  {id:'ka', n:'Hartkäse', e:'🧀', keep:true, nut:['Calcium']},
+  {id:'li', n:'getrocknete Linsen', e:'🫘', keep:true, nut:['Eisen']},
+  {id:'pf', n:'Pökelfleisch', e:'🥩', keep:true, nut:['Eisen']},
+  {id:'zw', n:'Zwieback', e:'🍞', keep:true, nut:[]},
+  {id:'mi', n:'frische Milch', e:'🥛', keep:false, nut:['Calcium']},
+  {id:'sa', n:'Kopfsalat', e:'🥗', keep:false, nut:['Vitamin C','Vitamin K']},
+  {id:'er', n:'frische Erdbeeren', e:'🍓', keep:false, nut:['Vitamin C']},
+];
+const NEED = ['Vitamin C','Vitamin D','Calcium','Eisen','Iod'];
+function st4(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const picked = new Set(); let showTags = false;
+  const c = el(`<div class="card"><h2>🍲 Station 4: Die Kombüse</h2>
+    <p>Die nächste Reise dauert drei Monate, und es gibt keinen Kühlschrank. Wählt <b>höchstens 5</b> Vorräte aus. Zusammen müssen sie diese Nährstoffe liefern:</p>
+    <p><b>Checkliste:</b> ${NEED.join(' · ')}</p>
+    <div class="foods" id="fd"></div>
+    <div class="row" style="margin-top:12px"><button id="chk">Proviant prüfen</button><span class="muted" id="cn">0 von 5 gewählt</span></div><div class="fb" id="f"></div>
+    <div id="p4" class="hidden"></div><div class="digit" id="dg"></div></div>`);
+  c.prepend(backBtn());
+  function render(){
+    const fd = c.querySelector('#fd'); fd.innerHTML = '';
+    FOODS.forEach(f => { const b = el(`<button class="food ${picked.has(f.id)?'sel':''}"><span class="em">${f.e}</span>${f.n}<span class="tags">${showTags ? (f.nut.join(', ') || '–') : ''}</span></button>`);
+      b.onclick = () => { if (picked.has(f.id)) picked.delete(f.id); else if (picked.size < 5) picked.add(f.id); render(); }; fd.appendChild(b); });
+    c.querySelector('#cn').textContent = picked.size + ' von 5 gewählt';
+  }
+  render();
+  const h = el(`<div style="margin-top:10px"><button class="sec" style="min-height:40px;padding:8px 14px">💡 Tipp: Nährstoffe anzeigen</button></div>`);
+  h.querySelector('button').onclick = () => { showTags = !showTags; render(); };
+  c.querySelector('#fd').after(h);
+  c.querySelector('#chk').onclick = () => {
+    const sel = FOODS.filter(f => picked.has(f.id));
+    const bad = sel.filter(f => !f.keep);
+    const have = new Set(sel.flatMap(f => f.nut));
+    const miss = NEED.filter(n => !have.has(n));
+    const f = c.querySelector('#f');
+    if (!sel.length) return fb(f, false, 'Wählt zuerst Vorräte aus.');
+    if (bad.length) return fb(f, false, `${bad.map(x=>x.n).join(', ')} ${bad.length>1?'verderben':'verdirbt'} auf einer langen Reise ohne Kühlung.`);
+    if (miss.length) return fb(f, false, `Es fehlt noch: ${miss.join(', ')}.`);
+    fb(f, true, 'Der Proviant ist haltbar und deckt die Checkliste. Noch eine Frage:');
+    const p4 = c.querySelector('#p4'); p4.classList.remove('hidden');
+    p4.innerHTML = `<div class="q"><b>Wie viele der fünf Nährstoffe auf der Checkliste sind Spurenelemente?</b><div class="row" style="margin-top:8px"><input type="number" id="n4" inputmode="numeric" min="0" max="5"><button id="c4">Prüfen</button></div><div class="fb" id="f4"></div></div>`;
+    p4.querySelector('#c4').onclick = () => { const v = parseInt(p4.querySelector('#n4').value, 10); if (v === 2) { fb(p4.querySelector('#f4'), true, 'Richtig: Eisen und Iod. Calcium ist ein Mengenelement, die anderen beiden sind Vitamine.'); p4.querySelector('#c4').disabled = true; finishStation(4, c.querySelector('#dg')); } else fb(p4.querySelector('#f4'), false, 'Noch nicht. Zwei der fünf sind Vitamine. Welche Mineralstoffe braucht der Körper nur in Spuren?'); };
+  };
+  app.appendChild(c);
+}
+
+// ---------- Station 5: Wahr/Falsch ----------
+function st5(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const S = [
+    {t:'„Mineralstoffe werden beim Kochen zerstört, genau wie Vitamin C.“', a:false, e:'Falsch: Hitze zerstört Mineralstoffe nicht. Sie können aber ins Kochwasser übergehen.'},
+    {t:'„Vitamin D bildet unsere Haut selbst, wenn Sonnenlicht darauf fällt.“', a:true, e:'Wahr.'},
+    {t:'„Mit Vitamin C nimmt der Körper Eisen aus Pflanzen besser auf.“', a:true, e:'Wahr: z. B. ein Glas Orangensaft zum Haferflocken-Müsli.'},
+    {t:'„Je mehr Vitamintabletten man schluckt, desto gesünder ist man.“', a:false, e:'Falsch: Besonders fettlösliche Vitamine können bei Überdosierung schaden.'},
+    {t:'„Vitamine und Mineralstoffe liefern dem Körper viel Energie.“', a:false, e:'Falsch: Beide liefern keine Energie.'},
+    {t:'„Iodsalz kann helfen, einem Kropf vorzubeugen.“', a:true, e:'Wahr: Die Schilddrüse braucht Iod.'},
+  ];
+  const sel = S.map(() => null);
+  const c = el(`<div class="card"><h2>🧭 Station 5: Seemannsgarn?</h2><p>Die Matrosen erzählen viel. Entscheidet: Was ist wahr, was ist Seemannsgarn?</p><div id="l"></div><button id="chk">Prüfen</button><div class="fb" id="f"></div><div class="digit" id="dg"></div></div>`);
+  c.prepend(backBtn());
+  S.forEach((s, i) => { const q = el(`<div class="q"><b>${s.t}</b><div class="tf"><button data-v="1">wahr</button><button data-v="0">Seemannsgarn</button></div><div class="muted ex hidden" style="margin-top:6px"></div></div>`);
+    q.querySelectorAll('.tf button').forEach(b => b.onclick = () => { sel[i] = b.dataset.v === '1'; q.querySelectorAll('.tf button').forEach(x => x.classList.toggle('sel', x === b)); q.style.borderColor = ''; });
+    c.querySelector('#l').appendChild(q); });
+  c.querySelector('#l').after(hintBox('Die Ziffer für das Schloss ist die Anzahl der wahren Aussagen.'));
+  c.querySelector('#chk').onclick = () => {
+    let ok = 0; c.querySelectorAll('#l .q').forEach((q, i) => { const ex = q.querySelector('.ex'); if (sel[i] === null) { q.style.borderColor = ''; ex.classList.add('hidden'); return; } const good = sel[i] === S[i].a; q.style.borderColor = good ? 'var(--ok)' : 'var(--bad)'; if (good) { ok++; ex.textContent = S[i].e; ex.classList.remove('hidden'); } else ex.classList.add('hidden'); });
+    if (ok === S.length) { fb(c.querySelector('#f'), true, 'Alles richtig erkannt!'); c.querySelector('#chk').disabled = true; finishStation(5, c.querySelector('#dg')); }
+    else fb(c.querySelector('#f'), false, `${ok} von ${S.length} richtig.`);
+  };
+  app.appendChild(c);
+}
+
+// ---------- Schloss & Urkunde ----------
+function showLock(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const c = el(`<div class="card" style="text-align:center"><h2>🔒 Die Medizinkiste</h2><p>Gebt die fünf Ziffern in der Reihenfolge der Stationen 1 bis 5 ein.</p>
+    <div class="lock">${[1,2,3,4,5].map(i => `<input type="text" inputmode="numeric" maxlength="1" data-i="${i}">`).join('')}</div>
+    <div class="row" style="justify-content:center"><button class="brass" id="open">Kiste öffnen</button></div><div class="fb" id="f"></div></div>`);
+  c.prepend(backBtn());
+  const ins = [...c.querySelectorAll('.lock input')];
+  ins.forEach((inp, k) => { inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 1); if (inp.value && ins[k+1]) ins[k+1].focus(); }); });
+  c.querySelector('#open').onclick = () => {
+    const code = ins.map(x => x.value).join('');
+    if (code === '53423') { state.finished = true; if (!state.t1) state.t1 = Date.now(); save(); showCert(); }
+    else fb(c.querySelector('#f'), false, 'Das Schloss klemmt. Prüft eure Ziffern und die Reihenfolge.');
+  };
+  app.appendChild(c);
+}
+function showCert(){
+  app.innerHTML = ''; window.scrollTo(0,0);
+  const mins = state.t0 && state.t1 ? Math.max(1, Math.round((state.t1 - state.t0) / 60000)) : null;
+  const c = el(`<div class="card cert"><div style="font-size:3rem">🍋⚓🍋</div><h2>Die Mannschaft ist gerettet!</h2>
+    <p>In der Kiste liegen Zitronen und Sauerkraut. Nach wenigen Tagen geht es den Matrosen besser.</p>
+    <p><b>${esc(state.name || 'Die Schiffsarzt-Crew')}</b> hat alle fünf Stationen gelöst${mins ? ' (' + mins + ' Minuten)' : ''}.</p>
+    <div style="text-align:left;max-width:640px;margin:14px auto" class="q">
+      <b>Das nehmt ihr mit:</b>
+      <ul style="margin:8px 0 0 18px;padding:0">
+        <li>Vitamine und Mineralstoffe liefern keine Energie, sind aber lebensnotwendig.</li>
+        <li>Vitamin-C-Mangel führt zu Skorbut. Vitamin C wird durch Hitze zerstört.</li>
+        <li>Fettlösliche Vitamine (A, D, E, K) speichert der Körper. Zu viel davon kann schaden.</li>
+        <li>Mengenelemente wie Calcium brauchen wir in größeren Mengen, Spurenelemente wie Eisen und Iod nur in Spuren.</li>
+        <li>Vitamin C hilft, Eisen aus Pflanzen aufzunehmen.</li>
+      </ul></div>
+    <p class="muted">Macht einen Screenshot dieser Urkunde und fügt ihn in eure Goodnotes-Mappe ein.</p>
+    <div class="row" style="justify-content:center"><button class="sec" id="bk">Zum Schiffsdeck</button></div></div>`);
+  c.querySelector('#bk').onclick = showMap;
+  app.appendChild(c);
+}
+
+const STATION_FN = {1:st1, 2:st2, 3:st3, 4:st4, 5:st5};
+document.getElementById('resetBtn').onclick = () => { if (confirmReset()) { state = { started:false, name:'', done:{}, t0:null, finished:false, t1:null }; save(); updateSlots(); showStart(); } };
+let resetArmed = 0;
+function confirmReset(){ // kein Browser-Dialog: zweimal tippen
+  const b = document.getElementById('resetBtn');
+  if (Date.now() - resetArmed < 3000) { b.textContent = 'Neu starten'; return true; }
+  resetArmed = Date.now(); b.textContent = 'Wirklich? Nochmal tippen'; setTimeout(() => { b.textContent = 'Neu starten'; }, 3000); return false;
+}
+updateSlots();
+if (state.finished) showCert(); else if (state.started) showMap(); else showStart();
+})();
+</script>
+</body>
+</html>
