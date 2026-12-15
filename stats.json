@@ -1,17 +1,13 @@
 {
-  "updated": "2026-12-14T20:23:43.918Z",
+  "updated": "2026-12-15T23:59:57.885Z",
   "paths": {
-    "/Simulations": 9,
-    "lernumgebung/bio/20": 6,
+    "/Simulations": 10,
+    "lernumgebung/bio/20": 7,
     "lernumgebung/bio/21": 1,
     "lernumgebung/chem/15": 1
   },
-  "total": 17,
+  "total": 19,
   "daily14": [
-    {
-      "day": "2026-12-01",
-      "hits": 0
-    },
     {
       "day": "2026-12-02",
       "hits": 0
@@ -62,7 +58,11 @@
     },
     {
       "day": "2026-12-14",
-      "hits": 2
+      "hits": 4
+    },
+    {
+      "day": "2026-12-15",
+      "hits": 0
     }
   ]
 }
