@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sauerstoff-Labor</title>
+<style>
+:root{
+  --bg:#f4f7fa; --card:#ffffff; --ink:#1d2733; --ink2:#526170; --line:#d5dde5;
+  --pri:#2e4a62; --pri2:#3d6488; --ok:#1d7a3a; --okbg:#e4f4e8; --no:#b3261e; --nobg:#fbe9e7;
+  --warm:#f47230; --o2:#257de0; --tip:#fff4d6; --tipline:#e0a800;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:22px;margin:0;flex:1 1 auto}
+.team{font-size:15px;opacity:.9}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;background:#e6edf3;border-bottom:1px solid var(--line)}
+nav button{min-height:48px;min-width:48px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:600}
+nav button.active{border-color:var(--pri);background:var(--pri);color:#fff}
+nav button.done::after{content:" ✓";color:var(--ok)}
+nav button.active.done::after{color:#bff0c9}
+main{max-width:1020px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+h2{font-size:24px;margin:0 0 6px;color:var(--pri)}
+h3{font-size:19px;margin:14px 0 8px}
+p{margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--pri);background:#fff;font-weight:700;font-size:17px}
+.btn.primary{background:var(--pri);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sel{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+.choice{display:block;width:100%;text-align:left;min-height:52px;padding:10px 14px;margin:6px 0;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:17px}
+.choice.right{border-color:var(--ok);background:var(--okbg)}
+.choice.wrong{border-color:var(--no);background:var(--nobg)}
+.small{font-size:15px;color:var(--ink2)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tool{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:16px;font-weight:600}
+.tipbox{display:none;background:var(--tip);border-left:6px solid var(--tipline);padding:10px 12px;border-radius:8px;margin-top:10px}
+.tipbox.show{display:block}
+.fb{min-height:28px;margin-top:8px;font-weight:600}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+.digit{display:none;margin-top:12px;padding:14px;border-radius:14px;background:var(--okbg);border:2px solid var(--ok);font-size:19px}
+.digit.show{display:block}
+.digit b{font-size:34px;color:var(--ok);display:inline-block;margin:0 6px}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:17px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#eef2f6}
+.model{font-size:14.5px;color:var(--ink2);border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
+svg{width:100%;height:auto;display:block;max-height:340px}
+.timer{font-size:30px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--pri)}
+.tubebtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.scen{border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.scen.solved{border-color:var(--ok);background:var(--okbg)}
+.scen .row .btn{flex:1 1 140px}
+.state{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.state .btn{min-width:96px;padding:8px 10px;font-size:16px}
+.state.ok{background:var(--okbg)} .state.bad{background:var(--nobg)}
+.code{display:flex;gap:10px;justify-content:center;margin:10px 0}
+.code span{width:62px;height:72px;border-radius:12px;border:3px solid var(--pri);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center}
+.pad button{height:64px;border-radius:14px;border:2px solid var(--pri);background:#fff;font-size:26px;font-weight:800}
+.cert{border:6px double var(--ok);border-radius:18px;padding:22px;text-align:center;background:#fbfffb}
+.cert h2{color:var(--ok);font-size:28px}
+.cert ul{text-align:left;display:inline-block;margin:10px auto}
+.hidden{display:none !important}
+.start-teams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px}
+.start-teams button{height:60px;border-radius:14px;border:2px solid var(--pri);background:#fff;font-size:22px;font-weight:800}
+.start-teams button.sel{background:var(--pri);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--ink2)}
+.word{display:inline-block;background:#eef2f6;border-radius:8px;padding:2px 8px;margin:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Sauerstoff-Labor</h1>
+  <span class="team" id="teamLabel"></span>
+</header>
+<nav id="nav" class="hidden" aria-label="Stationen">
+  <button data-go="s1">1 Kerze</button>
+  <button data-go="s2">2 Gasrätsel</button>
+  <button data-go="s3">3 Feuer löschen</button>
+  <button data-go="s4">4 Steckbrief</button>
+  <button data-go="tresor">🔒 Tresor</button>
+</nav>
+<main>
+
+<!-- START -->
+<section id="start" class="card">
+  <h2>Willkommen im Sauerstoff-Labor!</h2>
+  <p>In der Luft sind etwa <b>21 % Sauerstoff</b>. Heute findest du heraus, was Sauerstoff kann.</p>
+  <p>Es gibt <b>4 Stationen</b>. An jeder Station bekommst du eine <b>Zahl</b>. Schreibe sie auf. Mit den 4 Zahlen öffnest du am Ende den <b>Tresor</b>.</p>
+  <p class="small">Alle Versuche hier sind <b>Modelle</b> am Bildschirm. Die Zeiten und Bilder sind vereinfacht.</p>
+  <h3>Welches Team seid ihr?</h3>
+  <div class="start-teams" id="teams"></div>
+  <div class="row" style="margin-top:14px"><button class="btn primary" id="startBtn" disabled>Los geht’s ➜</button></div>
+</section>
+
+<!-- STATION 1 -->
+<section id="s1" class="hidden">
+  <div class="card">
+    <h2>Station 1: Die Kerze unter dem Glas</h2>
+    <p>Ein Glas wird über eine brennende Kerze gestellt. Wie lange brennt die Kerze noch?</p>
+    <p><b>Auftrag:</b> Probiere <b>mindestens 3 verschiedene Gläser</b> aus. Schreibe die Zeiten in die Tabelle auf deinem Arbeitsblatt.</p>
+    <div class="tools"><button class="tool" data-say="s1">🔊 Vorlesen</button><button class="tool" data-tip="tip1">💡 Tipp</button></div>
+    <div class="tipbox" id="tip1">Vergleiche die Zeiten in der Tabelle: Bei welchem Glas brennt die Kerze am längsten? In einem großen Glas ist mehr Luft – also auch mehr Sauerstoff.</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <svg id="candleSvg" viewBox="0 0 300 270" role="img" aria-label="Kerze und Glas">
+        <rect x="0" y="236" width="300" height="34" fill="#c9a66b"/>
+        <rect x="132" y="160" width="36" height="76" rx="3" fill="#f3e7c9" stroke="#b9a57a" stroke-width="2"/>
+        <line x1="150" y1="160" x2="150" y2="148" stroke="#333" stroke-width="3"/>
+        <g id="flame" transform="translate(150,148)">
+          <path d="M0,-44 C14,-26 16,-10 0,0 C-16,-10 -14,-26 0,-44 Z" fill="#f6a623"/>
+          <path d="M0,-24 C7,-15 8,-6 0,0 C-8,-6 -7,-15 0,-24 Z" fill="#e5532b"/>
+        </g>
+        <g id="smoke" opacity="0">
+          <path d="M150,140 q-8,-12 0,-24 q8,-12 0,-24" fill="none" stroke="#9a9a9a" stroke-width="3"/>
+        </g>
+        <g id="glass" opacity="0">
+          <path id="glassPath" d="" fill="rgba(180,210,235,.25)" stroke="#5a6b7b" stroke-width="4"/>
+        </g>
+      </svg>
+      <div class="timer" id="timer">0,0 s</div>
+      <h3>Glas auswählen</h3>
+      <div class="row" id="sizes"></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="coverBtn">Glas überstülpen</button></div>
+      <p class="fb" id="s1msg"></p>
+    </div>
+    <div class="card">
+      <h3>Messwerte</h3>
+      <table><thead><tr><th>Glasgröße</th><th>Brenndauer</th></tr></thead><tbody id="mtab"></tbody></table>
+      <div id="s1q" class="hidden">
+        <h3>Frage 1: Je größer das Glas, desto … brennt die Kerze.</h3>
+        <div id="q1"></div>
+        <h3>Frage 2: Warum geht die Kerze aus?</h3>
+        <div id="q2"></div>
+      </div>
+      <p class="small" id="s1need">Miss erst mindestens 3 verschiedene Gläser. Dann erscheinen die Fragen.</p>
+      <div class="digit" id="d1">Super! Eure Zahl für den Tresor: <b>4</b> Schreibt sie auf!</div>
+      <p class="model"><b>Modellgrenze:</b> Die Kerze geht aus, wenn <i>nicht mehr genug</i> Sauerstoff im Glas ist – ein Rest Sauerstoff bleibt übrig. Die Zeiten sind Modellwerte und schwanken leicht, wie bei echten Messungen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATION 2 -->
+<section id="s2" class="hidden">
+  <div class="card">
+    <h2>Station 2: Das Gasrätsel</h2>
+    <p>In drei Reagenzgläsern sind drei verschiedene Gase: <b>Luft</b>, <b>Sauerstoff</b> und <b>Kohlenstoffdioxid</b>. Die Gläser haben keine Namen.</p>
+    <p><b>Auftrag:</b> Halte einen <b>glimmenden Holzspan</b> in jedes Glas. Beobachte genau und notiere es auf deinem Arbeitsblatt.</p>
+    <div class="tools"><button class="tool" data-say="s2">🔊 Vorlesen</button><button class="tool" data-tip="tip2">💡 Tipp</button></div>
+    <div class="tipbox" id="tip2">Sauerstoff macht ein Feuer stärker. Ein glimmender Span flammt in reinem Sauerstoff hell auf. Kohlenstoffdioxid erstickt die Glut.</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <svg id="tubeSvg" viewBox="0 0 330 270" role="img" aria-label="Drei Reagenzgläser"></svg>
+      <div class="tubebtns" id="tubeBtns"></div>
+      <p class="fb" id="s2msg"></p>
+    </div>
+    <div class="card">
+      <h3>Beobachtungen</h3>
+      <table><thead><tr><th>Glas</th><th>Was passiert mit dem Span?</th></tr></thead><tbody id="otab"></tbody></table>
+      <div id="s2q" class="hidden">
+        <h3>Frage 1: In welchem Glas ist Sauerstoff?</h3>
+        <div id="q3"></div>
+        <h3>Frage 2: Wie heißt dieser Nachweis?</h3>
+        <div id="q4"></div>
+      </div>
+      <p class="small" id="s2need">Teste erst alle drei Gläser.</p>
+      <div class="digit" id="d2">Richtig erkannt! Eure Zahl für den Tresor: <b>2</b> Schreibt sie auf!</div>
+      <p class="model"><b>Modellgrenze:</b> Im echten Labor füllt man die Gläser vorher mit den Gasen. Die Glut in Luft glimmt nur schwach weiter und geht nach einiger Zeit aus.</p>
+    </div>
+  </div>
+</section>
+
+<!-- STATION 3 -->
+<section id="s3" class="hidden">
+  <div class="card">
+    <h2>Station 3: Feuer löschen</h2>
+    <p>Ein Feuer braucht <b>drei Dinge</b>: einen <b>Brennstoff</b>, <b>Sauerstoff</b> und <b>Hitze</b> (genug Wärme zum Anzünden). Fehlt eines davon, geht das Feuer aus.</p>
+    <p><b>Auftrag:</b> Was wird dem Feuer jeweils weggenommen? Tippe auf die richtige Antwort.</p>
+    <div class="tools"><button class="tool" data-say="s3">🔊 Vorlesen</button><button class="tool" data-tip="tip3">💡 Tipp</button></div>
+    <div class="tipbox" id="tip3">Ein Deckel lässt keine Luft mehr an das Feuer. Wasser kühlt das Feuer ab. Wenn kein Gas mehr kommt, fehlt etwas zum Brennen.</div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <svg viewBox="0 0 300 250" role="img" aria-label="Verbrennungsdreieck">
+        <polygon points="150,22 274,226 26,226" fill="#fff4e8" stroke="#2e4a62" stroke-width="6" stroke-linejoin="round"/>
+        <text x="150" y="160" text-anchor="middle" font-size="44">🔥</text>
+        <text x="62" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#2e4a62" transform="rotate(-59 62 118)">Brennstoff</text>
+        <text x="238" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#257de0" transform="rotate(59 238 118)">Sauerstoff</text>
+        <text x="150" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#c0392b">Hitze</text>
+      </svg>
+      <p class="small" style="text-align:center">Das Verbrennungsdreieck</p>
+    </div>
+    <div class="card" id="scens"></div>
+  </div>
+  <div class="card"><div class="digit" id="d3">Alle Feuer sind aus! Eure Zahl für den Tresor: <b>7</b> Schreibt sie auf!</div>
+  <p class="model"><b>Wichtig:</b> Brennendes Fett in der Pfanne <b>nie</b> mit Wasser löschen – das Wasser verdampft schlagartig und schleudert brennendes Fett heraus. Deckel drauf!</p></div>
+</section>
+
+<!-- STATION 4 -->
+<section id="s4" class="hidden">
+  <div class="card">
+    <h2>Station 4: Steckbrief Sauerstoff</h2>
+    <p><b>Auftrag:</b> Stimmt die Aussage oder stimmt sie nicht? Tippe auf die richtige Antwort.</p>
+    <div class="tools"><button class="tool" data-say="s4">🔊 Vorlesen</button><button class="tool" data-tip="tip4">💡 Tipp</button></div>
+    <div class="tipbox" id="tip4">Denke an Station 2: Sauerstoff macht ein Feuer stärker – brennt er dann selbst? Man kann Sauerstoff nicht sehen und nicht riechen.</div>
+  </div>
+  <div class="card">
+    <div id="states"></div>
+    <p class="fb" id="s4msg"></p>
+    <div class="digit" id="d4">Steckbrief fertig! Eure Zahl für den Tresor: <b>1</b> Schreibt sie auf!</div>
+  </div>
+</section>
+
+<!-- TRESOR -->
+<section id="tresor" class="hidden">
+  <div class="card" id="lock">
+    <h2>🔒 Der Sauerstoff-Tresor</h2>
+    <p>Gib die vier Zahlen der Stationen in der richtigen Reihenfolge ein: <b>Station 1, 2, 3, 4</b>.</p>
+    <div class="code" id="codeBox"><span></span><span></span><span></span><span></span></div>
+    <div class="pad" id="pad"></div>
+    <p class="fb" id="tmsg" style="text-align:center"></p>
+  </div>
+  <div class="card cert hidden" id="cert">
+    <h2>🏅 Urkunde</h2>
+    <p style="font-size:21px"><b id="certTeam"></b> hat das <b>Sauerstoff-Labor</b> geschafft!</p>
+    <ul>
+      <li>Sauerstoff ist ein farbloses Gas ohne Geruch. Luft enthält etwa 21 % Sauerstoff.</li>
+      <li>Sauerstoff brennt nicht selbst, aber er macht Feuer stärker.</li>
+      <li>Nachweis: Ein glimmender Span flammt in Sauerstoff auf (Glimmspanprobe).</li>
+      <li>Eine Kerze unter einem Glas geht aus, wenn nicht mehr genug Sauerstoff da ist.</li>
+      <li>Feuer braucht Brennstoff, Sauerstoff und Hitze.</li>
+    </ul>
+    <p class="small" id="certDate"></p>
+    <p><b>📸 Mach jetzt einen Screenshot und lege ihn in deine Goodnotes-Mappe.</b></p>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  "use strict";
+  var KEY = "o2labor_v1";
+  var st = { team:null, done:{}, meas:{}, obs:{} };
+  function load(){ try{ var s = localStorage.getItem(KEY); if(s){ var o = JSON.parse(s); if(o && typeof o==="object"){ st = Object.assign(st,o); } } }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs, html){ var e=document.createElement(tag); if(attrs){ for(var k in attrs){ if(k==="class") e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } } if(html!==undefined) e.innerHTML=html; return e; }
+  load();
+
+  /* ---------- Navigation ---------- */
+  var sections = ["start","s1","s2","s3","s4","tresor"];
+  function show(id){
+    sections.forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+    document.querySelectorAll("nav button").forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-go")===id); });
+    $("nav").classList.toggle("hidden", id==="start");
+    try{ window.scrollTo(0,0); }catch(e){}
+  }
+  function markDone(k){ st.done[k]=true; save(); refreshNav(); }
+  function refreshNav(){
+    document.querySelectorAll("nav button").forEach(function(b){ var g=b.getAttribute("data-go"); b.classList.toggle("done", !!st.done[g]); });
+    $("teamLabel").textContent = st.team ? ("Team " + st.team) : "";
+  }
+  document.querySelectorAll("nav button").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-go")); }); });
+
+  /* ---------- Start ---------- */
+  for(var t=1;t<=8;t++){ (function(n){ var b=el("button",{"data-team":n}, String(n)); b.addEventListener("click", function(){ st.team=n; save(); document.querySelectorAll("#teams button").forEach(function(x){ x.classList.toggle("sel", x===b); }); $("startBtn").disabled=false; refreshNav(); }); $("teams").appendChild(b); })(t); }
+  if(st.team){ var pre=document.querySelector('#teams button[data-team="'+st.team+'"]'); if(pre){ pre.classList.add("sel"); $("startBtn").disabled=false; } }
+  $("startBtn").addEventListener("click", function(){ show("s1"); });
+
+  /* ---------- Tipps & Vorlesen ---------- */
+  document.querySelectorAll("[data-tip]").forEach(function(b){ b.addEventListener("click", function(){ $(b.getAttribute("data-tip")).classList.toggle("show"); }); });
+  function speak(text){
+    try{
+      if(!("speechSynthesis" in window)) return false;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang="de-DE"; u.rate=0.9;
+      window.speechSynthesis.speak(u); return true;
+    }catch(e){ return false; }
+  }
+  document.querySelectorAll("[data-say]").forEach(function(b){ b.addEventListener("click", function(){
+    var sec=$(b.getAttribute("data-say")); var first=sec.querySelector(".card");
+    var txt=Array.prototype.map.call(first.querySelectorAll("h2, p"), function(p){ return p.textContent; }).join(" ");
+    if(!speak(txt)){ b.textContent="🔊 Vorlesen geht hier nicht"; }
+  }); });
+
+  /* ---------- Mehrfachauswahl ---------- */
+  function mcq(container, options, correctIdx, onRight, wrongHint){
+    var box=$(container); box.innerHTML=""; var solved=false;
+    var fb=el("p",{"class":"fb"});
+    options.forEach(function(txt,i){
+      var b=el("button",{"class":"choice"}, txt);
+      b.addEventListener("click", function(){
+        if(solved) return;
+        if(i===correctIdx){ b.classList.add("right"); solved=true; fb.className="fb ok"; fb.textContent="✔ Richtig!"; onRight(); }
+        else { b.classList.add("wrong"); fb.className="fb no"; fb.textContent="✘ Noch nicht. " + (wrongHint||"Versuche es noch einmal."); setTimeout(function(){ b.classList.remove("wrong"); }, 1400); }
+      });
+      box.appendChild(b);
+    });
+    box.appendChild(fb);
+    return { solved:function(){ return solved; } };
+  }
+
+  /* ---------- Station 1: Kerze unter dem Glas ---------- */
+  var SIZES = [ {v:0.25, l:"0,25 Liter", w:70, h:96}, {v:0.5, l:"0,5 Liter", w:92, h:118}, {v:1, l:"1 Liter", w:118, h:148}, {v:2, l:"2 Liter", w:156, h:186} ];
+  var selSize = SIZES[1], running=false;
+  function fmt(x){ return x.toFixed(1).replace(".", ","); }
+  SIZES.forEach(function(s){
+    var b=el("button",{"class":"btn"}, s.l); b.dataset.v=s.v;
+    b.addEventListener("click", function(){ if(running) return; selSize=s; document.querySelectorAll("#sizes .btn").forEach(function(x){ x.classList.toggle("sel", x===b); }); drawGlass(false); });
+    $("sizes").appendChild(b);
+    if(s===selSize) b.classList.add("sel");
+  });
+  function glassD(s){ var x0=150-s.w/2, x1=150+s.w/2, top=236-s.h; return "M"+x0+",236 L"+x0+","+(top+8)+" Q"+x0+","+top+" "+(x0+8)+","+top+" L"+(x1-8)+","+top+" Q"+x1+","+top+" "+x1+","+(top+8)+" L"+x1+",236"; }
+  function drawGlass(visible, dy){ $("glassPath").setAttribute("d", glassD(selSize)); $("glass").setAttribute("opacity", visible?1:0.18); $("glass").setAttribute("transform","translate(0,"+(dy||0)+")"); }
+  function setFlame(scale){ var f=$("flame"); if(scale<=0){ f.setAttribute("opacity",0); } else { f.setAttribute("opacity",1); f.setAttribute("transform","translate(150,148) scale("+scale.toFixed(3)+")"); } }
+  function renderMeas(){
+    var tb=$("mtab"); tb.innerHTML="";
+    SIZES.forEach(function(s){ var v=st.meas[s.v]; var tr=el("tr"); tr.appendChild(el("td",null,s.l)); tr.appendChild(el("td",null, v? (fmt(v)+" s") : "–")); tb.appendChild(tr); });
+    var n=Object.keys(st.meas).length;
+    $("s1q").classList.toggle("hidden", n<3); $("s1need").classList.toggle("hidden", n>=3);
+  }
+  drawGlass(false); setFlame(1); renderMeas();
+  $("coverBtn").addEventListener("click", function(){
+    if(running) return; running=true; $("coverBtn").disabled=true; $("s1msg").textContent=""; $("s1msg").className="fb";
+    $("smoke").setAttribute("opacity",0); setFlame(1);
+    var dur = 12 * selSize.v * (0.95 + Math.random()*0.1);   // Modell: ca. 12 s pro Liter Luft
+    var t0=null, dropStart=null;
+    function drop(ts){ if(dropStart===null) dropStart=ts; var p=Math.min(1,(ts-dropStart)/450); drawGlass(true, -120*(1-p)); if(p<1) requestAnimationFrame(drop); else requestAnimationFrame(burn); }
+    function burn(ts){ if(t0===null) t0=ts; var el_=(ts-t0)/1000; var p=Math.min(1, el_/dur);
+      $("timer").textContent = fmt(Math.min(el_,dur)) + " s";
+      setFlame(p<0.6 ? 1-0.25*p/0.6 : 0.75*(1-(p-0.6)/0.4)+0.05);
+      if(p<1) requestAnimationFrame(burn);
+      else { setFlame(0); $("smoke").setAttribute("opacity",1); st.meas[selSize.v]=dur; save(); renderMeas();
+        $("s1msg").className="fb ok"; $("s1msg").textContent="Die Kerze ist nach " + fmt(dur) + " s ausgegangen. Notiere den Wert!";
+        setTimeout(function(){ drawGlass(false); setFlame(1); $("smoke").setAttribute("opacity",0); running=false; $("coverBtn").disabled=false; }, 1600); }
+    }
+    requestAnimationFrame(drop);
+  });
+  var q1ok=false, q2ok=false;
+  function s1check(){ if(q1ok && q2ok){ $("d1").classList.add("show"); markDone("s1"); } }
+  mcq("q1", ["länger","kürzer","gleich lang"], 0, function(){ q1ok=true; s1check(); }, "Schau in die Tabelle: Wo ist die Zeit am größten?");
+  mcq("q2", ["Das Glas wird zu heiß.","Der Sauerstoff im Glas wird verbraucht. Neue Luft kann nicht nachkommen.","Die Kerze ist zu klein."], 1, function(){ q2ok=true; s1check(); }, "Was braucht ein Feuer aus der Luft?");
+  if(st.done.s1){ $("d1").classList.add("show"); }
+
+  /* ---------- Station 2: Gasrätsel ---------- */
+  var TUBES = [ {k:"A", gas:"Luft", obs:"glimmt schwach weiter", fx:"glow"}, {k:"B", gas:"Sauerstoff", obs:"flammt hell auf", fx:"flame"}, {k:"C", gas:"Kohlenstoffdioxid", obs:"geht sofort aus", fx:"out"} ];
+  var tubeSvg=$("tubeSvg");
+  function tubeMarkup(){
+    var s='<rect x="0" y="250" width="330" height="20" fill="#c9a66b"/>';
+    TUBES.forEach(function(t,i){ var cx=60+i*105;
+      s+='<g id="tube'+t.k+'"><path d="M'+(cx-22)+',70 L'+(cx-22)+',210 Q'+(cx-22)+',240 '+cx+',240 Q'+(cx+22)+',240 '+(cx+22)+',210 L'+(cx+22)+',70" fill="rgba(200,225,245,.35)" stroke="#5a6b7b" stroke-width="4"/>';
+      s+='<text x="'+cx+'" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="#2e4a62">'+t.k+'</text>';
+      s+='<g class="splint" opacity="0"><line x1="'+(cx+40)+'" y1="20" x2="'+cx+'" y2="170" stroke="#b07a3e" stroke-width="7" stroke-linecap="round"/>';
+      s+='<circle class="ember" cx="'+cx+'" cy="172" r="7" fill="#ff6a00"/>';
+      s+='<path class="fl" d="M'+cx+',120 C'+(cx+18)+',142 '+(cx+16)+',166 '+cx+',176 C'+(cx-16)+',166 '+(cx-18)+',142 '+cx+',120 Z" fill="#f6a623" opacity="0"/>';
+      s+='<path class="sm" d="M'+cx+',165 q-8,-14 0,-28 q8,-14 0,-28" fill="none" stroke="#9a9a9a" stroke-width="3" opacity="0"/></g></g>';
+    });
+    tubeSvg.innerHTML=s;
+  }
+  tubeMarkup();
+  function renderObs(){ var tb=$("otab"); tb.innerHTML=""; TUBES.forEach(function(t){ var tr=el("tr"); tr.appendChild(el("td",null,"<b>"+t.k+"</b>")); tr.appendChild(el("td",null, st.obs[t.k]? t.obs : "–")); tb.appendChild(tr); });
+    var n=Object.keys(st.obs).length; $("s2q").classList.toggle("hidden", n<3); $("s2need").classList.toggle("hidden", n>=3); }
+  function testTube(t){
+    TUBES.forEach(function(x){ var g=document.querySelector("#tube"+x.k+" .splint"); g.setAttribute("opacity",0); });
+    var g=document.querySelector("#tube"+t.k+" .splint"); g.setAttribute("opacity",1);
+    var ember=g.querySelector(".ember"), fl=g.querySelector(".fl"), sm=g.querySelector(".sm");
+    ember.setAttribute("fill","#ff6a00"); ember.setAttribute("r",7); fl.setAttribute("opacity",0); sm.setAttribute("opacity",0);
+    setTimeout(function(){
+      if(t.fx==="flame"){ fl.setAttribute("opacity",1); ember.setAttribute("r",9); }
+      else if(t.fx==="glow"){ ember.setAttribute("fill","#e0701a"); ember.setAttribute("r",6); }
+      else { ember.setAttribute("fill","#555"); sm.setAttribute("opacity",1); }
+      st.obs[t.k]=true; save(); renderObs();
+      $("s2msg").className="fb"; $("s2msg").textContent="Glas "+t.k+": Der Span "+t.obs+".";
+    }, 700);
+  }
+  TUBES.forEach(function(t){ var b=el("button",{"class":"btn"},"Span in "+t.k); b.addEventListener("click", function(){ testTube(t); }); $("tubeBtns").appendChild(b); });
+  renderObs();
+  var q3ok=false,q4ok=false;
+  function s2check(){ if(q3ok&&q4ok){ $("d2").classList.add("show"); markDone("s2"); } }
+  mcq("q3", ["Glas A","Glas B","Glas C"], 1, function(){ q3ok=true; s2check(); }, "In welchem Glas wurde das Feuer stärker?");
+  mcq("q4", ["Knallgasprobe","Glimmspanprobe","Kalkwasserprobe"], 1, function(){ q4ok=true; s2check(); }, "Womit hast du getestet?");
+  if(st.done.s2){ $("d2").classList.add("show"); }
+
+  /* ---------- Station 3: Feuer löschen ---------- */
+  var SCENS = [
+    {t:"🍳 Fett brennt in der Pfanne. Man legt einen <b>Deckel</b> darauf.", a:1},
+    {t:"🔥 Ein Lagerfeuer wird mit viel <b>Wasser</b> gelöscht.", a:2},
+    {t:"🔵 Am Gasherd wird der <b>Gashahn zugedreht</b>.", a:0}
+  ];
+  var LABELS=["Brennstoff","Sauerstoff","Hitze"]; var solved3=0;
+  SCENS.forEach(function(s,i){
+    var box=el("div",{"class":"scen"}); box.appendChild(el("p",null,s.t)); box.appendChild(el("p",{"class":"small"},"Was fehlt dem Feuer jetzt?"));
+    var row=el("div",{"class":"row"}); var fb=el("p",{"class":"fb"}); var done=false;
+    LABELS.forEach(function(L,j){ var b=el("button",{"class":"btn"},L); b.addEventListener("click", function(){ if(done) return;
+      if(j===s.a){ done=true; b.classList.add("sel"); box.classList.add("solved"); fb.className="fb ok"; fb.textContent="✔ Richtig!"; solved3++; if(solved3===SCENS.length){ $("d3").classList.add("show"); markDone("s3"); } }
+      else { fb.className="fb no"; fb.textContent="✘ Noch nicht. Schau auf das Dreieck."; } }); row.appendChild(b); });
+    box.appendChild(row); box.appendChild(fb); $("scens").appendChild(box);
+  });
+  if(st.done.s3){ $("d3").classList.add("show"); }
+
+  /* ---------- Station 4: Steckbrief ---------- */
+  var STATES = [
+    {t:"Sauerstoff ist ein farbloses Gas. Man kann ihn nicht sehen.", ok:true},
+    {t:"Sauerstoff riecht stechend.", ok:false},
+    {t:"Sauerstoff brennt selbst.", ok:false},
+    {t:"Sauerstoff macht ein Feuer stärker.", ok:true},
+    {t:"Luft besteht zu etwa 21 % aus Sauerstoff.", ok:true},
+    {t:"Menschen und Tiere brauchen Sauerstoff zum Atmen.", ok:true}
+  ];
+  var right4={};
+  STATES.forEach(function(s,i){
+    var r=el("div",{"class":"state"}); r.appendChild(el("div",null,s.t));
+    var y=el("button",{"class":"btn"},"stimmt"), n=el("button",{"class":"btn"},"stimmt nicht");
+    function ans(v){ if(right4[i]) return; if(v===s.ok){ right4[i]=true; r.className="state ok"; (v?y:n).classList.add("sel"); }
+      else { r.className="state bad"; setTimeout(function(){ if(!right4[i]) r.className="state"; },1300); $("s4msg").className="fb no"; $("s4msg").textContent="✘ Eine Antwort stimmt noch nicht. Nutze den Tipp!"; }
+      if(Object.keys(right4).length===STATES.length){ $("s4msg").className="fb ok"; $("s4msg").textContent="✔ Alles richtig!"; $("d4").classList.add("show"); markDone("s4"); } }
+    y.addEventListener("click", function(){ ans(true); }); n.addEventListener("click", function(){ ans(false); });
+    r.appendChild(y); r.appendChild(n); $("states").appendChild(r);
+  });
+  if(st.done.s4){ $("d4").classList.add("show"); }
+
+  /* ---------- Tresor ---------- */
+  var CODE="4271", entry="";
+  function renderCode(){ var sp=$("codeBox").querySelectorAll("span"); for(var i=0;i<4;i++){ sp[i].textContent=entry[i]||""; } }
+  ["1","2","3","4","5","6","7","8","9","⌫","0","OK"].forEach(function(k){ var b=el("button",null,k); b.addEventListener("click", function(){
+    if(k==="⌫"){ entry=entry.slice(0,-1); }
+    else if(k==="OK"){ if(entry===CODE){ openCert(); return; } else { $("tmsg").className="fb no"; $("tmsg").textContent="✘ Der Code stimmt nicht. Prüfe die Reihenfolge: Station 1, 2, 3, 4."; entry=""; } }
+    else if(entry.length<4){ entry+=k; }
+    renderCode(); }); $("pad").appendChild(b); });
+  function openCert(){ st.done.tresor=true; save(); refreshNav(); $("lock").classList.add("hidden"); $("cert").classList.remove("hidden");
+    $("certTeam").textContent = st.team ? ("Team " + st.team) : "Euer Team";
+    var d=new Date(); $("certDate").textContent = "Datum: " + d.toLocaleDateString("de-DE"); }
+  if(st.done.tresor){ openCert(); }
+
+  refreshNav();
+  show(st.team ? "s1" : "start");
+})();
+</script>
+</body>
+</html>
